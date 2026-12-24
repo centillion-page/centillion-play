@@ -127,6 +127,111 @@ export default {
         });
       }
 
+      // ---- Chat + moderation ----
+      const BAD = ['fuck','shit','bitch','bastard','dick','pussy','nigger','nigga','faggot','retard','whore','slut','cunt'];
+      const clean = (t) => {
+        let out = String(t || '').slice(0, 300);
+        for (const w of BAD) out = out.replace(new RegExp(w, 'gi'), '#'.repeat(w.length));
+        out = out.replace(/https?:\/\/\S+/gi, '[link removed]');
+        return out.trim();
+      };
+      const chatIdentity = async () => {
+        const u = await sessionUser(request, env);
+        if (u) return { username: u.username, displayName: u.display_name || u.username };
+        return null;
+      };
+
+      if (request.method === 'GET' && url.pathname === '/api/chat') {
+        const room = (url.searchParams.get('room') || 'global').slice(0, 40);
+        const after = parseInt(url.searchParams.get('after') || '0', 10) || 0;
+        const { results } = await env.DB.prepare(
+          `SELECT id, room, username, display_name, text, created_at FROM chat_messages
+           WHERE room = ? AND id > ? AND deleted = 0 ORDER BY id ASC LIMIT 100`
+        ).bind(room, after).all();
+        return json({ messages: results.map((m) => ({
+          id: m.id, room: m.room, username: m.username,
+          displayName: m.display_name || m.username, text: m.text, createdAt: m.created_at })) });
+      }
+
+      if (request.method === 'POST' && url.pathname === '/api/chat') {
+        const body = await request.json().catch(() => ({}));
+        const room = String(body.room || 'global').slice(0, 40);
+        const text = clean(body.text);
+        if (!text) return json({ error: 'Message is empty' }, 400);
+        let who = await chatIdentity();
+        if (!who) {
+          const g = String(body.guestName || '').replace(/[^A-Za-z0-9_ ]/g, '').slice(0, 20).trim();
+          if (!g) return json({ error: 'Sign in or pick a guest name to chat' }, 401);
+          who = { username: 'guest:' + g, displayName: g + ' (guest)' };
+        }
+        const mod = await env.DB.prepare(
+          'SELECT * FROM chat_moderation WHERE username = ? COLLATE NOCASE').bind(who.username).first();
+        if (mod?.banned) return json({ error: 'You are banned from chat' }, 403);
+        if (mod?.muted_until > Date.now())
+          return json({ error: 'You are muted', mutedUntil: mod.muted_until }, 403);
+        const recent = await env.DB.prepare(
+          'SELECT COUNT(*) AS n FROM chat_messages WHERE username = ? AND created_at > ?'
+        ).bind(who.username, Date.now() - 10000).first();
+        if (recent.n >= 5) return json({ error: 'Slow down — rate limit' }, 429);
+        const now = Date.now();
+        const r = await env.DB.prepare(
+          'INSERT INTO chat_messages (room, username, display_name, text, created_at) VALUES (?, ?, ?, ?, ?)'
+        ).bind(room, who.username, who.displayName, text, now).run();
+        return json({ message: { id: r.meta.last_row_id, room, username: who.username,
+          displayName: who.displayName, text, createdAt: now } });
+      }
+
+      if (request.method === 'POST' && url.pathname === '/api/chat/report') {
+        const body = await request.json().catch(() => ({}));
+        const who = await chatIdentity();
+        await env.DB.prepare(
+          'INSERT INTO chat_reports (message_id, reporter, reason, created_at) VALUES (?, ?, ?, ?)'
+        ).bind(body.messageId || 0, who?.username || 'guest', String(body.reason || '').slice(0, 200), Date.now()).run();
+        return json({ ok: true });
+      }
+
+      const isMod = async () => {
+        const who = await chatIdentity();
+        if (!who) return false;
+        const admins = (env.ADMIN_USERNAMES || '').split(',').map((s) => s.trim().toLowerCase());
+        if (admins.includes(who.username.toLowerCase())) return true;
+        const mod = await env.DB.prepare(
+          'SELECT is_mod FROM chat_moderation WHERE username = ? COLLATE NOCASE').bind(who.username).first();
+        return !!mod?.is_mod;
+      };
+
+      if (request.method === 'GET' && url.pathname === '/api/mod/reports') {
+        if (!(await isMod())) return json({ error: 'Mods only' }, 403);
+        const { results } = await env.DB.prepare(
+          `SELECT r.*, m.username AS msg_user, m.text AS msg_text FROM chat_reports r
+           LEFT JOIN chat_messages m ON m.id = r.message_id
+           WHERE r.resolved = 0 ORDER BY r.id DESC LIMIT 100`).all();
+        return json({ reports: results });
+      }
+
+      if (request.method === 'POST' && url.pathname === '/api/mod/action') {
+        if (!(await isMod())) return json({ error: 'Mods only' }, 403);
+        const body = await request.json().catch(() => ({}));
+        const target = String(body.username || '');
+        if (body.action === 'delete' && body.messageId)
+          await env.DB.prepare('UPDATE chat_messages SET deleted = 1 WHERE id = ?').bind(body.messageId).run();
+        else if (body.action === 'mute' && target)
+          await env.DB.prepare(
+            `INSERT INTO chat_moderation (username, muted_until) VALUES (?, ?)
+             ON CONFLICT(username) DO UPDATE SET muted_until = excluded.muted_until`
+          ).bind(target, Date.now() + (body.minutes || 10) * 60000).run();
+        else if (body.action === 'ban' && target)
+          await env.DB.prepare(
+            `INSERT INTO chat_moderation (username, banned) VALUES (?, 1)
+             ON CONFLICT(username) DO UPDATE SET banned = 1`).bind(target).run();
+        else if (body.action === 'unmute' && target)
+          await env.DB.prepare('UPDATE chat_moderation SET muted_until = 0 WHERE username = ?').bind(target).run();
+        else if (body.action === 'unban' && target)
+          await env.DB.prepare('UPDATE chat_moderation SET banned = 0 WHERE username = ?').bind(target).run();
+        else return json({ error: 'Unknown action' }, 400);
+        return json({ ok: true });
+      }
+
       return json({ error: 'Not found' }, 404);
     } catch (e) {
       return json({ error: 'Server error' }, 500);
