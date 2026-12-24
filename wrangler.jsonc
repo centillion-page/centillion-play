@@ -1,16 +1,1 @@
-{
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "centillion-play",
-  "main": "src/worker.js",
-  "compatibility_date": "2026-12-24",
-  "assets": {
-    "directory": ".",
-    "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
-  }
-  // D1 accounts database: bind in Cloudflare Dashboard
-  // (Workers & Pages > centillion-play > Settings > Bindings > D1, variable name DB)
-  // or add here after creating it:
-  // "d1_databases": [{ "binding": "DB", "database_name": "centillion-play", "database_id": "<id>" }]
-}
+{"$schema":"node_modules/wrangler/config-schema.json","assets":{"binding":"ASSETS","directory":".","not_found_handling":"single-page-application","run_worker_first":["/api/*"]},"compatibility_date":"2026-12-24","durable_objects":{"bindings":[{"class_name":"CentillionStore","name":"STORE"}]},"main":"src/worker.js","migrations":[{"new_sqlite_classes":["CentillionStore"],"tag":"v1"}],"name":"centillion-play"}
