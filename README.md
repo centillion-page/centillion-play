@@ -43,3 +43,25 @@ That's it. Push = deploy.
 - Avatar and coins are session-only for now.
 - Play uses real fullscreen + Pointer Lock, which is why it lives on its
   own domain instead of inside a frame.
+
+## Update — 2026-12-24
+
+Centillion Play is now a platform, all live at https://play.centillion.page/ :
+
+- **9 games** incl. Steal an Egg (bots steal/slap, upgrades), Crossroads,
+  Chaos Canyon and six Centillion Originals
+- **Shop** — spendable credits, 23 items, persistent balance/items/badges
+- **Centillion Studio** — world editor with toolbox, explorer, properties,
+  playtest, publish to Discover, `.cworld.json` export/import
+- **Scripts** — sandboxed part scripting with templates + Output console
+- **Accounts** — Clerk Sign Up / Login (Centillion Ring, same account as
+  ai.centillion.page); guest play always works
+- **Chat + moderation** — Global/per-game rooms, profanity + personal-info
+  filtering, report/block, mod delete/mute/ban + reports queue
+- **Desktop app** — Electron shell in `desktop/` (`npm start`,
+  `npm run dist:win` for a Windows installer)
+- **Backend** — Cloudflare Worker (`src/worker.js`) with Durable Object
+  storage for chat/moderation/cloud profiles. No D1/database setup needed.
+- Full-page game with fullscreen + Pointer Lock (bloxd.io-style)
+
+Push to `main` = deploy to play.centillion.page.
