@@ -1,0 +1,2745 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="Centillion Play — play blocky worlds in the browser, and convert your own Roblox places into .cworld.json worlds on your device." />
+    <meta name="theme-color" content="#111112" />
+    <link rel="canonical" href="https://play.centillion.page/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Centillion Play" />
+    <meta property="og:title" content="Centillion Play" />
+    <meta property="og:description" content="Play blocky worlds in the browser. Convert your own place, then jump straight in." />
+    <meta property="og:url" content="https://play.centillion.page/" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg transform='rotate(-12 50 50)'%3E%3Cpath fill='%2335c759' fill-rule='evenodd' d='M4 4h92v92H4zM26 26h48v48H26z'/%3E%3C/g%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&amp;display=swap" rel="stylesheet" />
+    <title>Centillion Play — convert &amp; play Roblox places in the browser</title>
+    <style>
+      :root {
+        --bg: #101218;
+        --bg-2: #15171f;
+        --panel: #1b1e28;
+        --panel-2: #232633;
+        --line: #303442;
+        --ink: #f2f4ff;
+        --muted: #a8adbd;
+        --sky: #38bdf8;
+        --yellow: #f5cd30;
+        --coral: #ff6b6b;
+        --green: #51cf66;
+        --radius: 14px;
+      }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Nunito", system-ui, sans-serif;
+        background:
+          radial-gradient(circle at 1px 1px, rgba(255,255,255,0.045) 1.4px, transparent 1.5px) 0 0 / 28px 28px,
+          linear-gradient(180deg, var(--bg-2), var(--bg) 340px);
+        background-attachment: fixed;
+        color: var(--ink);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button { font: inherit; min-height: 2.75rem; cursor: pointer; }
+      button:disabled { cursor: not-allowed; opacity: 0.45; }
+      :focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+      a { color: var(--sky); }
+      code { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+      /* ---------- Site header / nav ---------- */
+      .site-header {
+        position: sticky; top: 0; z-index: 50;
+        background: rgba(14, 17, 32, 0.88);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line);
+      }
+      .header-inner {
+        max-width: 1240px; margin: 0 auto; padding: 10px 18px;
+        display: flex; align-items: center; gap: 18px;
+      }
+      .brand {
+        display: flex; align-items: center; gap: 11px; flex: none;
+        color: var(--ink); text-decoration: none;
+        font-family: "Baloo 2", "Nunito", sans-serif;
+        font-size: 1.35rem; font-weight: 800; line-height: 1; white-space: nowrap;
+      }
+      .brand .play { color: var(--yellow); }
+      .blocks { display: grid; grid-template-columns: repeat(2, 15px); gap: 3px; flex: none; }
+      .blocks span { width: 15px; height: 15px; border-radius: 4px; box-shadow: inset 0 -3px 0 rgba(0,0,0,0.25), inset 0 2px 0 rgba(255,255,255,0.35); }
+      .blocks .b1 { background: var(--coral); }
+      .blocks .b2 { background: var(--yellow); }
+      .blocks .b3 { background: var(--green); }
+      .blocks .b4 { background: var(--sky); }
+      nav.main-nav {
+        display: flex; gap: 4px; margin-left: auto;
+        overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      }
+      nav.main-nav::-webkit-scrollbar { display: none; }
+      nav.main-nav a {
+        flex: none; color: var(--muted); text-decoration: none; font-weight: 800;
+        padding: 9px 15px; border-radius: 999px; line-height: 1.2;
+        border: 1px solid transparent;
+      }
+      nav.main-nav a:hover { color: var(--ink); border-color: var(--line); }
+      nav.main-nav a[aria-current="page"] {
+        background: var(--yellow); color: #3a2f00; border-color: var(--yellow);
+      }
+      .version-pill {
+        flex: none;
+        background: var(--panel-2); border: 1px solid var(--line); color: var(--muted);
+        border-radius: 999px; padding: 6px 13px; font-weight: 800; font-size: 0.82rem;
+        white-space: nowrap;
+      }
+
+      .wrap { max-width: 1240px; margin: 0 auto; padding: 26px 18px 44px; }
+      .page { animation: page-in 0.18s ease-out; }
+      @keyframes page-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+      h1, h2, h3 { font-family: "Baloo 2", "Nunito", sans-serif; line-height: 1.12; }
+      .page-title { font-size: clamp(1.8rem, 4vw, 2.5rem); margin: 0 0 6px; }
+      .page-title .accent { color: var(--yellow); }
+      .page-lede { margin: 0 0 22px; color: var(--muted); font-weight: 600; max-width: 46rem; line-height: 1.55; }
+      .page-lede code { color: var(--sky); font-size: 0.92em; }
+      .section-title { font-size: 1.45rem; margin: 30px 0 14px; }
+
+      .card {
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 20px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      }
+      .card h2, .card h3 { margin: 0 0 10px; }
+      .card h2 { font-size: 1.3rem; }
+      .card h3 { font-size: 1.12rem; }
+
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        border-radius: 12px; padding: 12px 22px; min-height: 2.75rem;
+        font-family: "Baloo 2", "Nunito", sans-serif; font-size: 1.05rem; font-weight: 800;
+        text-decoration: none; border: 1px solid var(--line); line-height: 1.25;
+        background: var(--panel-2); color: var(--ink);
+      }
+      .btn:hover { border-color: var(--sky); }
+      .btn-primary { background: var(--green); color: #0c2412; border-color: var(--green); box-shadow: 0 5px 0 #2b8a3e; }
+      .btn-primary:active { transform: translateY(3px); box-shadow: 0 2px 0 #2b8a3e; }
+      .btn-sky { background: var(--panel-2); color: var(--ink); border-color: var(--line); }
+      .btn-sky:active { transform: translateY(1px); }
+      .btn-yellow { background: var(--yellow); color: #3a2f00; border-color: var(--yellow); box-shadow: 0 5px 0 #b8941a; }
+      .btn-yellow:active { transform: translateY(3px); box-shadow: 0 2px 0 #b8941a; }
+      .btn:disabled { box-shadow: none; transform: none; }
+
+      /* ---------- Home ---------- */
+      .hero {
+        display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+        gap: 26px; align-items: start; margin-top: 8px;
+      }
+      .hero h1 { font-size: clamp(2.2rem, 5.5vw, 3.6rem); margin: 0 0 14px; }
+      .hero h1 .accent { color: var(--yellow); }
+      .hero .lede { color: var(--muted); font-size: 1.12rem; font-weight: 600; line-height: 1.6; margin: 0 0 22px; max-width: 36rem; }
+      .hero .lede code { color: var(--sky); font-size: 0.92em; }
+      .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+      .hero-cta .btn { font-size: 1.15rem; padding: 14px 26px; }
+      .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+      .steps li {
+        counter-increment: step; position: relative;
+        padding: 0 0 16px 52px; color: var(--muted); font-weight: 600; line-height: 1.5;
+      }
+      .steps li:last-child { padding-bottom: 0; }
+      .steps li::before {
+        content: counter(step); position: absolute; left: 0; top: -2px;
+        width: 36px; height: 36px; border-radius: 10px;
+        display: grid; place-items: center;
+        font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.1rem; color: #141830;
+        box-shadow: inset 0 -4px 0 rgba(0,0,0,0.22), inset 0 3px 0 rgba(255,255,255,0.35);
+      }
+      .steps li:nth-child(1)::before { background: var(--coral); }
+      .steps li:nth-child(2)::before { background: var(--yellow); }
+      .steps li:nth-child(3)::before { background: var(--green); }
+      .steps strong { color: var(--ink); display: block; font-size: 1.02rem; }
+      .steps code { color: var(--sky); font-size: 0.92em; }
+
+      .feature-row {
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 26px;
+      }
+      .feature { padding: 16px 18px; }
+      .feature h3 { font-size: 1.05rem; margin-bottom: 5px; }
+      .feature p { margin: 0; color: var(--muted); font-weight: 600; line-height: 1.5; font-size: 0.96rem; }
+      .feature .dot { width: 14px; height: 14px; border-radius: 4px; display: inline-block; margin-right: 8px; vertical-align: -1px; box-shadow: inset 0 -3px 0 rgba(0,0,0,0.25); }
+
+      /* ---------- World cards (Home + Worlds) ---------- */
+      .world-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+      .world-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+      .world-art {
+        height: 118px; position: relative; flex: none;
+        background:
+          radial-gradient(circle at 10px 10px, rgba(255,255,255,0.35) 5px, rgba(0,0,0,0.18) 6px, transparent 7px) 0 0 / 34px 34px,
+          linear-gradient(160deg, var(--art-a), var(--art-b));
+      }
+      .world-art::after {
+        content: ""; position: absolute; inset: auto 0 0 0; height: 34px;
+        background: linear-gradient(180deg, transparent, rgba(10, 13, 28, 0.45));
+      }
+      .world-art .art-tag {
+        position: absolute; left: 14px; bottom: 10px; z-index: 1;
+        background: rgba(10, 13, 28, 0.72); color: #fff; border-radius: 8px;
+        padding: 4px 10px; font-weight: 800; font-size: 0.82rem;
+        font-family: ui-monospace, Menlo, monospace;
+      }
+      .art-crossroads { --art-a: #f5cd30; --art-b: #e8590c; }
+      .art-chaos { --art-a: #9775fa; --art-b: #364fc7; }
+      .art-yours { --art-a: #51cf66; --art-b: #0ca678; }
+      .art-empty { --art-a: #3b4470; --art-b: #232946; }
+      .world-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+      .world-body h3 { margin: 0; font-size: 1.25rem; }
+      .world-body p { margin: 0; color: var(--muted); font-weight: 600; line-height: 1.5; }
+      .world-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+      .stat-chip {
+        background: var(--panel-2); border: 1px solid var(--line); color: var(--muted);
+        border-radius: 999px; padding: 3px 11px; font-size: 0.86rem; font-weight: 700;
+      }
+      .stat-chip strong { color: var(--ink); }
+      .world-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 10px; }
+
+      .limits-summary { margin-top: 26px; }
+      .limits-summary ul { margin: 0; padding-left: 1.25rem; line-height: 1.55; font-weight: 600; color: var(--muted); }
+      .limits-summary li { margin-bottom: 6px; }
+      .limits-summary li strong { color: var(--ink); }
+
+      /* ---------- Convert ---------- */
+      .convert-layout {
+        display: grid; gap: 18px; align-items: start;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      }
+      #dropzone {
+        border: 2.5px dashed var(--line); border-radius: 14px;
+        padding: 30px 16px; text-align: center; cursor: pointer;
+        background: rgba(56, 189, 248, 0.05);
+        transition: border-color 0.15s, background 0.15s, transform 0.15s;
+      }
+      #dropzone:hover, #dropzone:focus-visible { border-color: var(--sky); }
+      #dropzone.dragging {
+        border-color: var(--yellow); background: rgba(245, 205, 48, 0.12);
+        transform: scale(1.015);
+      }
+      #dropzone .big { font-family: "Baloo 2", sans-serif; font-size: 1.35rem; margin: 0 0 4px; }
+      #dropzone .sub { margin: 0; color: var(--muted); font-weight: 600; font-size: 0.95rem; }
+      .ext-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 14px; }
+      .ext {
+        font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.82rem; font-weight: 700;
+        background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 3px 9px;
+      }
+      .note { color: var(--muted); font-size: 0.92rem; font-weight: 600; line-height: 1.45; }
+      .note strong { color: var(--ink); }
+      .note code { color: var(--yellow); font-size: 0.9em; }
+
+      .check-row {
+        display: flex; align-items: center; gap: 10px;
+        padding: 12px 4px 4px; cursor: pointer; font-weight: 700; min-height: 44px;
+      }
+      .check-row input { width: 22px; height: 22px; accent-color: var(--green); flex: none; margin: 0; }
+      .check-row small { display: block; color: var(--muted); font-weight: 600; }
+
+      .convert-actions { display: grid; gap: 10px; margin-top: 14px; }
+      .convert-actions .btn { width: 100%; overflow-wrap: anywhere; }
+
+      #status {
+        display: none; margin-top: 14px; border-radius: 12px; padding: 12px 14px;
+        font-weight: 700; line-height: 1.45; font-size: 0.95rem;
+      }
+      #status.ok { display: block; background: rgba(81, 207, 102, 0.14); border: 1px solid rgba(81, 207, 102, 0.55); }
+      #status.err { display: block; background: rgba(255, 107, 107, 0.14); border: 1px solid rgba(255, 107, 107, 0.6); }
+      #status.busy { display: block; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.55); }
+
+      .samples { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px; }
+      .samples p { margin: 0 0 10px; font-weight: 800; }
+      .sample-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .sample-btn {
+        border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+        border-radius: 12px; padding: 10px 12px; text-align: left; font-weight: 800; line-height: 1.25;
+      }
+      .sample-btn small { display: block; color: var(--muted); font-weight: 700; }
+      .sample-btn[aria-pressed="true"] { border-color: var(--yellow); box-shadow: inset 0 0 0 1px var(--yellow); }
+      .sample-btn:hover { border-color: var(--sky); }
+
+      table.stats { width: 100%; border-collapse: collapse; }
+      table.stats th, table.stats td { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: left; }
+      table.stats tr:last-child th, table.stats tr:last-child td { border-bottom: 0; }
+      table.stats th { color: var(--muted); font-weight: 700; }
+      table.stats td {
+        text-align: right; font-weight: 800; word-break: break-all;
+        font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.98rem;
+      }
+      .stats-empty { color: var(--muted); font-weight: 600; margin: 0; line-height: 1.5; }
+      .subhead { font-weight: 800; margin: 16px 0 8px; }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .chip {
+        background: rgba(255, 107, 107, 0.12); border: 1px solid rgba(255, 107, 107, 0.45);
+        color: #ffc9c9; border-radius: 999px; padding: 3px 11px;
+        font-size: 0.86rem; font-weight: 700;
+        font-family: ui-monospace, Menlo, monospace;
+      }
+      .chip.top { background: var(--panel-2); border-color: var(--line); color: var(--muted); }
+      .all-clear { color: var(--green); font-weight: 800; margin: 0; }
+
+      /* ---------- Play ---------- */
+      .play-toolbar {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+      }
+      .play-toolbar .toolbar-label { font-weight: 800; color: var(--muted); }
+      .switch-btn {
+        border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+        border-radius: 999px; padding: 8px 16px; font-weight: 800;
+      }
+      .switch-btn:hover { border-color: var(--sky); }
+      .switch-btn[aria-pressed="true"] { background: var(--yellow); color: #3a2f00; border-color: var(--yellow); }
+      .play-toolbar .spacer { flex: 1; }
+      .bar-btn {
+        border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+        border-radius: 10px; padding: 8px 16px; font-weight: 800;
+      }
+      .bar-btn:hover { border-color: var(--sky); }
+      .bar-btn[aria-pressed="true"] { background: var(--yellow); color: #3a2f00; border-color: var(--yellow); }
+
+      .stage {
+        position: relative; border-radius: var(--radius); overflow: hidden;
+        background: #87b5d9; border: 1px solid var(--line);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+      }
+      .stage.dragging { outline: 3px dashed var(--yellow); outline-offset: -10px; }
+      #game-canvas {
+        display: block; width: 100%; height: min(72vh, 780px); min-height: 440px;
+        touch-action: none; cursor: grab;
+      }
+      #game-canvas:active { cursor: grabbing; }
+      .overlay {
+        position: absolute; pointer-events: none;
+        background: rgba(10, 13, 28, 0.72); color: #fff;
+        border-radius: 10px; padding: 7px 12px; font-weight: 800;
+        backdrop-filter: blur(3px);
+      }
+      #world-name { top: 12px; left: 12px; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #world-name small { color: #c9d2ff; font-weight: 700; }
+      #toast {
+        top: 58px; left: 12px;
+        opacity: 0; transition: opacity 0.25s; white-space: nowrap; max-width: calc(100% - 24px);
+        overflow: hidden; text-overflow: ellipsis;
+      }
+      #toast.show { opacity: 1; }
+      .controls-line { color: var(--muted); font-weight: 700; font-size: 0.95rem; line-height: 2; margin: 12px 2px 0; }
+      .controls-line kbd {
+        font-family: ui-monospace, Menlo, monospace; font-size: 0.82em;
+        background: var(--panel-2); border: 1px solid var(--line); border-bottom-width: 3px;
+        border-radius: 6px; padding: 1px 6px; color: var(--ink);
+      }
+
+      .touch-pad { display: none; }
+      #jump-btn { display: none; }
+      @media (pointer: coarse) {
+        .touch-pad {
+          display: grid; position: absolute; bottom: 14px; left: 14px;
+          grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 52px); gap: 6px;
+        }
+        .touch-pad button, #jump-btn {
+          border: 1px solid rgba(255,255,255,0.5); border-radius: 14px;
+          background: rgba(10, 13, 28, 0.55); color: #fff;
+          font-size: 1.25rem; font-weight: 800; min-height: 52px;
+          touch-action: none; user-select: none; -webkit-user-select: none;
+        }
+        #jump-btn {
+          display: block; position: absolute; bottom: 14px; right: 14px;
+          width: 72px; height: 72px; border-radius: 50%; font-size: 0.95rem;
+        }
+        .pad-up { grid-column: 2; } .pad-left { grid-column: 1; grid-row: 2; }
+        .pad-down { grid-column: 2; grid-row: 2; } .pad-right { grid-column: 3; grid-row: 2; }
+      }
+
+      /* ---------- Worlds / Docs ---------- */
+      .coming-note {
+        margin-top: 20px; padding: 14px 16px; border-radius: 12px;
+        background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.45);
+        font-weight: 700; line-height: 1.5;
+      }
+      .docs-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+      .docs-grid .wide { grid-column: 1 / -1; }
+      .docs-card p, .docs-card li { color: var(--muted); font-weight: 600; line-height: 1.55; }
+      .docs-card p { margin: 0 0 10px; }
+      .docs-card p:last-child { margin-bottom: 0; }
+      .docs-card ul { margin: 0; padding-left: 1.25rem; }
+      .docs-card li { margin-bottom: 7px; }
+      .docs-card li:last-child { margin-bottom: 0; }
+      .docs-card strong { color: var(--ink); }
+      .docs-card code { color: var(--yellow); font-size: 0.9em; overflow-wrap: anywhere; }
+      pre.code-block {
+        margin: 0 0 14px; padding: 16px; border-radius: 12px;
+        background: #0b0e1e; border: 1px solid var(--line);
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: 0.86rem; line-height: 1.55; color: #c9d2ff;
+        white-space: pre-wrap; overflow-wrap: anywhere;
+      }
+      pre.code-block:last-child { margin-bottom: 0; }
+      .rights {
+        margin: 0; padding: 12px 14px; border-radius: 12px;
+        background: rgba(245, 205, 48, 0.1); border: 1px solid rgba(245, 205, 48, 0.45);
+        font-weight: 700; line-height: 1.45; color: var(--ink) !important;
+      }
+
+      footer {
+        color: var(--muted); font-weight: 600; margin-top: 34px;
+        padding-top: 18px; border-top: 1px solid var(--line);
+        font-size: 0.92rem; line-height: 1.6;
+        display: flex; flex-wrap: wrap; gap: 6px 22px; justify-content: space-between;
+      }
+      footer code { color: var(--sky); }
+      footer nav { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+      footer nav a { color: var(--muted); text-decoration: none; font-weight: 800; }
+      footer nav a:hover { color: var(--ink); }
+
+      @media (max-width: 920px) {
+        .hero { grid-template-columns: minmax(0, 1fr); }
+        .feature-row { grid-template-columns: minmax(0, 1fr); }
+        .convert-layout { grid-template-columns: minmax(0, 1fr); }
+        .docs-grid { grid-template-columns: minmax(0, 1fr); }
+        #game-canvas { height: 60vh; min-height: 380px; }
+      }
+      @media (max-width: 640px) {
+        .world-grid { grid-template-columns: minmax(0, 1fr); }
+        .sample-row { grid-template-columns: minmax(0, 1fr); }
+        .version-pill { display: none; }
+        .header-inner { gap: 8px 10px; padding: 10px 12px; flex-wrap: wrap; }
+        .brand { font-size: 1.15rem; }
+        nav.main-nav {
+          order: 3; flex-basis: 100%; margin-left: 0; overflow-x: visible;
+        }
+        nav.main-nav a {
+          flex: 1; text-align: center; padding: 8px 2px; font-size: 0.95rem;
+        }
+        .wrap { padding: 20px 14px 36px; }
+        .hero-cta .btn { flex: 1; }
+      }
+
+      /* ---------- Games-platform chrome ---------- */
+      .header-inner{max-width:1360px}
+      .search-box{flex:1;max-width:340px;margin-left:8px}
+      .search-box input{width:100%;min-height:42px;border-radius:10px;border:1px solid var(--line);
+        background:#0b0e1e;color:var(--ink);padding:9px 14px;font:inherit;font-weight:700}
+      .search-box input::placeholder{color:var(--muted)}
+      .coin-pill{flex:none;display:inline-flex;gap:7px;align-items:center;background:#2a2408;
+        border:1px solid #8a6d1a;color:var(--yellow);border-radius:999px;padding:7px 14px;font-weight:800;white-space:nowrap}
+      .coin-pill .coin{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;
+        background:var(--yellow);color:#5a4300;font-weight:900}
+      .profile-chip{flex:none;display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;
+        background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 6px;font-weight:800}
+      .profile-chip:hover{border-color:var(--sky)}
+      .avatar-head{width:32px;height:32px;border-radius:8px;background:var(--yellow);position:relative;flex:none;
+        box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+      .avatar-head::before,.avatar-head::after{content:"";position:absolute;top:11px;width:4px;height:6px;border-radius:2px;background:#1a1a1a}
+      .avatar-head::before{left:8px}.avatar-head::after{right:8px}
+      .avatar-head i{position:absolute;left:50%;bottom:7px;width:12px;height:6px;transform:translateX(-50%);
+        border-bottom:3px solid #1a1a1a;border-radius:0 0 8px 8px}
+      .greeting h1{font-size:clamp(1.9rem,4.5vw,2.9rem);margin:4px 0 4px}
+      .greeting p{color:var(--muted);font-weight:700;margin:0 0 18px}
+      .rail{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:thin}
+      .rail .game-card{flex:0 0 300px}
+      .game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:16px}
+      .game-card{padding:0;overflow:hidden;display:flex;flex-direction:column;text-align:left;color:var(--ink)}
+      .thumb{position:relative;aspect-ratio:16/9;background:#87b5d9;overflow:hidden;flex:none}
+      .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+      .thumb .play-fab{position:absolute;right:12px;bottom:12px;width:52px;height:52px;border-radius:50%;
+        background:var(--green);color:#0c2412;display:grid;place-items:center;font-size:1.25rem;font-weight:900;
+        box-shadow:0 6px 18px rgba(0,0,0,.45);opacity:0;transform:translateY(6px);transition:.15s}
+      .game-card:hover .play-fab,.game-card:focus-within .play-fab{opacity:1;transform:none}
+      @media(pointer:coarse){.thumb .play-fab{opacity:1;transform:none}}
+      .thumb .art-tag{position:absolute;left:10px;bottom:10px;background:rgba(10,13,28,.75);color:#fff;
+        border-radius:8px;padding:3px 9px;font-weight:800;font-size:.8rem;font-family:ui-monospace,Menlo,monospace}
+      .game-body{padding:13px 15px 15px;display:flex;flex-direction:column;gap:5px;flex:1}
+      .game-body h3{margin:0;font-size:1.13rem}
+      .creator-line{color:var(--muted);font-weight:700;font-size:.92rem;margin:0}
+      .game-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+      .friends-row{display:flex;gap:14px;flex-wrap:wrap}
+      .friend{display:flex;align-items:center;gap:12px;padding:12px 16px 12px 12px}
+      .friend .avatar-head{width:46px;height:46px;border-radius:11px}
+      .friend strong{display:block}
+      .friend small{color:var(--muted);font-weight:700}
+      .friend .join{margin-left:8px;background:var(--green);color:#0c2412;border:0;border-radius:10px;
+        padding:8px 16px;font-weight:900;min-height:40px}
+      .demo-tag{background:rgba(56,189,248,.16);border:1px solid rgba(56,189,248,.5);color:#bde7ff;
+        border-radius:999px;padding:1px 9px;font-size:.78rem;font-weight:800}
+      .no-results{color:var(--muted);font-weight:700;padding:16px 2px}
+      .dash-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 18px}
+      .dash-tile{padding:15px 17px}
+      .dash-tile .num{font-family:"Baloo 2",sans-serif;font-size:1.8rem;font-weight:800;line-height:1}
+      .dash-tile .lbl{color:var(--muted);font-weight:800;font-size:.88rem;margin-top:4px}
+      .worlds-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+      .worlds-tools input[type=search]{flex:1;min-width:200px;min-height:44px;border-radius:11px;
+        border:1px solid var(--line);background:#0b0e1e;color:var(--ink);padding:10px 14px;font:inherit;font-weight:700}
+      .worlds-tools select{min-height:44px;border-radius:11px;border:1px solid var(--line);
+        background:var(--panel-2);color:var(--ink);padding:9px 12px;font:inherit;font-weight:800}
+      /* Avatar page */
+      .avatar-layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start}
+      #avatar-preview{width:100%;height:auto;display:block;border-radius:14px;background:linear-gradient(180deg,#7db8dd,#cfeaf7 62%,#7fae56 62.2%)}
+      .swatch-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 16px}
+      .swatch{width:38px;height:38px;min-height:38px;border-radius:10px;border:2px solid rgba(255,255,255,.25);padding:0}
+      .swatch[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 3px var(--yellow)}
+      .swatch-row input[type=color]{width:46px;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);padding:3px}
+      .part-label{font-weight:900;margin:14px 0 2px}
+      .hat-row{display:flex;flex-wrap:wrap;gap:9px;margin:8px 0 16px}
+      .name-field{width:100%;min-height:46px;border-radius:11px;border:1px solid var(--line);
+        background:#0b0e1e;color:var(--ink);padding:10px 14px;font:inherit;font-weight:800}
+      /* ---------- Play HUD ---------- */
+      .hud{position:absolute;z-index:5}
+      .hud-btn{border:1px solid rgba(255,255,255,.45);background:rgba(10,13,28,.66);color:#fff;
+        border-radius:11px;padding:8px 14px;font-weight:900;min-height:44px;backdrop-filter:blur(3px)}
+      .hud-btn:hover{background:rgba(10,13,28,.85)}
+      .hud-btn[aria-pressed="true"]{background:var(--yellow);color:#3a2f00;border-color:var(--yellow)}
+      #menu-btn{top:12px;left:12px;width:48px;font-size:1.2rem;padding:8px 0}
+      #world-name{top:12px;left:70px}
+      #toast{top:64px;left:70px}
+      #player-list{top:12px;right:12px;width:208px;background:rgba(10,13,28,.68);color:#fff;
+        border-radius:13px;padding:10px 12px;backdrop-filter:blur(4px)}
+      #player-list h3{margin:0 0 7px;font-size:.92rem;font-family:"Nunito",sans-serif;font-weight:900}
+      #player-list h3 small{color:#bde7ff;font-weight:800}
+      .pl-row{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:5px 0;border-top:1px solid rgba(255,255,255,.16);font-weight:800;font-size:.92rem}
+      .pl-bar{grid-column:1/-1;height:7px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+      .pl-bar i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .25s}
+      .pl-bar.low i{background:var(--coral)}
+      #chat{left:12px;bottom:12px;width:min(320px,calc(100% - 24px));display:flex;flex-direction:column;gap:7px}
+      #chat-log{background:rgba(10,13,28,.55);border-radius:12px;padding:9px 12px;color:#fff;
+        font-weight:700;font-size:.92rem;line-height:1.45;max-height:148px;overflow-y:auto;backdrop-filter:blur(3px)}
+      #chat-log div{overflow-wrap:anywhere}
+      #chat-log .who{color:var(--yellow);font-weight:900}
+      #chat-log .sys{color:#bde7ff}
+      .chat-form{display:flex;gap:7px}
+      .chat-form input{flex:1;min-width:0;min-height:44px;border-radius:11px;border:1px solid rgba(255,255,255,.45);
+        background:rgba(10,13,28,.72);color:#fff;padding:9px 13px;font:inherit;font-weight:700}
+      .chat-form input::placeholder{color:#c9d2ff}
+      #hotbar-wrap{left:50%;transform:translateX(-50%);bottom:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
+      #health-wrap{width:min(340px,72vw);display:flex;align-items:center;gap:9px;color:#fff;font-weight:900;
+        text-shadow:0 1px 4px rgba(0,0,0,.7)}
+      #health-bar{flex:1;height:16px;border-radius:99px;background:rgba(10,13,28,.68);
+        border:1px solid rgba(255,255,255,.5);overflow:hidden}
+      #health-fill{height:100%;width:100%;background:linear-gradient(90deg,#37b24d,#69db7c);transition:width .25s}
+      #health-fill.low{background:linear-gradient(90deg,#e03131,#ff8787)}
+      .hotbar{display:flex;gap:8px;align-items:stretch}
+      .slot{width:76px;min-height:64px;border-radius:13px;border:2px solid rgba(255,255,255,.4);
+        background:rgba(10,13,28,.66);color:#fff;font-weight:900;padding:6px 4px;position:relative;backdrop-filter:blur(3px)}
+      .slot small{display:block;color:#c9d2ff;font-weight:800;font-size:.72rem}
+      .slot .key{position:absolute;top:4px;left:7px;font-size:.72rem;color:#c9d2ff}
+      .slot .ico{font-size:1.35rem;line-height:1.15;display:block}
+      .slot[aria-pressed="true"]{border-color:var(--yellow);background:rgba(58,47,0,.82);box-shadow:0 0 0 2px var(--yellow)}
+      #emote-wrap{right:12px;bottom:12px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+      #emote-menu{display:flex;flex-direction:column;gap:7px}
+      #crosshair{left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;font-size:1.5rem;font-weight:900;
+        text-shadow:0 1px 5px rgba(0,0,0,.8);pointer-events:none}
+      #pause-menu{inset:0;display:grid;place-items:center;background:rgba(6,8,20,.62);z-index:9}
+      #pause-menu[hidden]{display:none!important}
+      .pause-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;
+        width:min(340px,calc(100% - 32px));display:flex;flex-direction:column;gap:11px;box-shadow:0 22px 50px rgba(0,0,0,.5)}
+      .pause-card h2{margin:0 0 4px;text-align:center}
+      .pause-card .btn{width:100%}
+      @media(max-width:920px){.avatar-layout{grid-template-columns:minmax(0,1fr)}}
+      @media(max-width:760px){
+        .search-box{display:none}
+        .profile-chip .pname{display:none}
+        .coin-pill{padding:6px 10px}
+      }
+      @media(pointer:coarse){
+        #chat{bottom:132px;width:min(260px,62vw)}
+        #chat-log{max-height:92px}
+        #hotbar-wrap{bottom:132px}
+        .slot{width:62px;min-height:58px}
+        #emote-wrap{bottom:208px}
+        #player-list{width:168px}
+      }
+      @media(max-width:640px){
+        #chat{top:64px;bottom:auto;width:min(215px,58vw)}
+        #chat-log{max-height:74px;font-size:.84rem}
+        #hotbar-wrap{bottom:126px}
+        .slot{width:58px;min-height:56px;font-size:.86rem}
+        .slot small{display:none}
+        #health-wrap{width:62vw}
+        #emote-wrap{bottom:204px}
+        #player-list{display:none}
+        #player-list.show-mobile{display:block}
+        .rail{display:grid;grid-template-columns:minmax(0,1fr);overflow:visible}
+        .rail .game-card{flex:none}
+      }
+
+      .placeholder-thumb{display:grid;place-items:center;background:repeating-conic-gradient(#232633 0% 25%,#1b1e28 0% 50%) 0 0/36px 36px;color:var(--muted);font-size:3rem;font-weight:900}
+      .controls-line{transition:opacity .6s}
+      .controls-line.faded{opacity:0;height:0;margin:0;overflow:hidden}
+      .hud-btn,#player-list,#chat-log,.slot{border-radius:12px}
+      #chat-log,#player-list{padding:10px 12px}
+      .section-title{margin:26px 0 12px}
+      .card{box-shadow:0 4px 16px rgba(0,0,0,.28)}
+
+      /* ---------- Clean pass: flat, one action per screen ---------- */
+      :root{--bg:#141518;--bg-2:#141518;--panel:#1e2023;--panel-2:#26282c;--line:#2e3034;--muted:#a7abb3;--radius:16px}
+      body{background:var(--bg)}
+      .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+      .site-header{background:rgba(20,21,24,.94);backdrop-filter:blur(10px)}
+      .header-inner{max-width:1120px;padding:10px 20px;gap:14px}
+      .brand{font-size:1.2rem}
+      nav.main-nav{margin-left:6px}
+      nav.main-nav a{padding:8px 13px;color:var(--muted)}
+      nav.main-nav a:hover{color:var(--ink);border-color:transparent;background:var(--panel-2)}
+      nav.main-nav a[aria-current="page"]{background:#fff;color:#141518;border-color:#fff}
+      .search-box{margin-left:auto}
+      .search-box input{background:var(--panel);border-color:transparent;border-radius:999px;padding:9px 16px}
+      .search-box input:focus{border-color:var(--line);outline:none}
+      .coin-pill{background:transparent;border-color:var(--line);padding:6px 12px}
+      .profile-chip{background:transparent;border-color:transparent;padding:4px 8px 4px 4px}
+      .profile-chip:hover{border-color:transparent;background:var(--panel-2)}
+      .wrap{max-width:1120px;padding:28px 20px 44px}
+      .card{border-color:transparent;box-shadow:none}
+      .btn{border-color:transparent;background:var(--panel-2);border-radius:10px;padding:11px 20px;
+        font-family:"Nunito",system-ui,sans-serif;font-size:1rem}
+      .btn:hover{border-color:transparent;filter:brightness(1.12)}
+      .btn-primary{background:var(--green);box-shadow:none}
+      .btn-yellow{background:var(--yellow);box-shadow:none}
+      .btn-primary:active,.btn-yellow:active{transform:none;filter:brightness(.94)}
+      .greeting h1{font-size:clamp(1.9rem,4vw,2.4rem);margin:0 0 6px}
+      .greeting p{margin:0;color:var(--muted);font-weight:600;font-size:1.05rem}
+      .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:30px 0 14px}
+      .section-head h2{margin:0;font-size:1.35rem}
+      .section-head a{font-weight:800;text-decoration:none;color:var(--muted);white-space:nowrap}
+      .section-head a:hover{color:var(--ink)}
+      .game-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+      #home-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .thumb .play-fab{display:none}
+      .game-body{padding:14px 16px 16px;gap:3px}
+      .game-body h3{font-family:"Nunito",system-ui,sans-serif;font-weight:800;font-size:1.05rem}
+      .creator-line{font-size:.9rem}
+      .world-actions{margin-top:auto;padding-top:12px}
+      .world-actions .btn{flex:1;padding:11px 10px}
+      .home-note{margin:22px 2px 0}
+      .page-title{font-size:2rem}
+      .page-lede{margin-bottom:20px}
+      .dash-line{display:flex;flex-wrap:wrap;gap:6px 24px;color:var(--muted);font-weight:700;margin:0 0 18px}
+      .dash-line strong{color:var(--ink)}
+      #dropzone{border:1.5px dashed #3a3d42;background:rgba(255,255,255,.03);padding:38px 16px}
+      .ext{background:transparent}
+      .sample-btn{background:var(--panel-2);border-color:transparent}
+      .play-toolbar{gap:8px;margin-bottom:12px}
+      .switch-btn,.bar-btn{background:var(--panel);border-color:transparent;border-radius:999px;padding:8px 15px}
+      .switch-btn:hover,.bar-btn:hover{border-color:transparent;background:var(--panel-2)}
+      .switch-btn[aria-pressed="true"],.bar-btn[aria-pressed="true"]{background:#fff;color:#141518;border-color:#fff}
+      .stage{border:0;box-shadow:none;border-radius:16px}
+      #game-canvas{height:min(76vh,820px)}
+      .controls-line{font-size:.88rem;line-height:1.9}
+      .worlds-tools input[type=search]{background:var(--panel);border-color:transparent;border-radius:999px;padding:10px 16px}
+      .worlds-tools select{background:var(--panel);border-color:transparent;border-radius:999px}
+      footer{margin-top:48px}
+      footer nav a[aria-current="page"]{color:var(--ink)}
+      @media(max-width:640px){
+        .wrap{padding:20px 14px 36px}
+        .header-inner{padding:10px 14px}
+        nav.main-nav{margin-left:0}
+        .game-grid,#home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+        .game-body{padding:10px 12px 12px}
+        .game-body h3{font-size:.98rem}
+        .creator-line{font-size:.8rem}
+        .world-actions{padding-top:10px}
+        .world-actions .btn{padding:9px 6px;font-size:.95rem}
+        #game-canvas{height:62vh}
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; animation: none !important; }
+      }
+
+      /* ---------- Clean as FU: one font, one accent, no boxes ---------- */
+      :root{
+        --bg:#111112; --bg-2:#111112; --panel:#1a1a1c; --panel-2:#222224;
+        --line:#262628; --ink:#f5f5f5; --muted:#9a9aa0;
+        --green:#35c759; --yellow:#f5f5f5; --sky:#9a9aa0; --coral:#ff6b6b;
+        --radius:10px;
+      }
+      body,button,input,select{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+      body{background:var(--bg);font-size:15px}
+      h1,h2,h3,.brand,.btn,.dash-tile .num,#dropzone .big{
+        font-family:system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-0.01em}
+      a{color:var(--ink)}
+      :focus-visible{outline:2px solid var(--green);outline-offset:2px}
+      .wrap{max-width:1080px;padding:36px 24px 40px}
+      .page{animation:none}
+
+      /* Header: name, four words, coin count. Nothing else. */
+      .site-header{background:rgba(17,17,18,.92);border-bottom:0}
+      .header-inner{max-width:1080px;padding:16px 24px;gap:0}
+      .blocks,.search-box,.profile-chip{display:none}
+      .brand{font-size:15px;font-weight:600}
+      .brand .play{color:var(--ink)}
+      nav.main-nav{margin-left:28px;gap:2px;overflow:visible}
+      nav.main-nav a{font-size:14px;font-weight:500;color:var(--muted);
+        padding:6px 10px;border:0;border-radius:8px}
+      nav.main-nav a:hover{color:var(--ink);background:transparent}
+      nav.main-nav a[aria-current="page"]{background:transparent;color:var(--ink);font-weight:600}
+      .coin-pill{margin-left:auto;background:none;border:0;color:var(--muted);
+        font-size:14px;font-weight:500;padding:0}
+      .coin-pill .coin{display:none}
+      .coin-pill::before{content:"¢"}
+
+      /* Home: greeting, then worlds. */
+      .greeting h1{font-size:22px;font-weight:600;margin:0 0 24px}
+      .section-head,.home-note{display:none}
+      #home-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+      .game-grid{gap:24px}
+      .card{background:transparent;border:0;box-shadow:none}
+      .game-card{overflow:visible}
+      .thumb{border-radius:10px}
+      .placeholder-thumb{background:var(--panel);color:var(--muted);
+        font-size:28px;font-weight:400}
+      .game-body{flex-direction:row;align-items:center;gap:12px;padding:12px 2px 0}
+      .game-body h3{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.3}
+      .creator-line{display:none}
+      .world-actions{margin:0;padding:0;flex:none}
+      .world-actions .btn{flex:none;padding:8px 20px;min-height:38px;font-size:14px}
+      .btn{border:0;border-radius:8px;background:var(--panel-2);color:var(--ink);
+        font-size:14px;font-weight:600;padding:10px 18px;min-height:42px}
+      .btn:hover{filter:none;background:#2a2a2c}
+      .btn-primary{background:var(--green);color:#07130a}
+      .btn-primary:hover{background:#3fd162}
+      .btn-yellow{background:var(--ink);color:#111112}
+      .btn-yellow:hover{background:#fff}
+      .no-results{font-weight:400}
+
+      /* Inner pages */
+      .page-title{font-size:22px;font-weight:600;margin:0 0 8px}
+      .page-lede{font-size:14px;font-weight:400;margin:0 0 28px}
+      .page-lede code,.note code,.docs-card code{color:var(--muted)}
+      .dash-line{display:none}
+      footer{border-top:0;margin-top:56px;padding:0;font-size:13px}
+      footer span,footer nav a[data-nav="play"]{display:none}
+      footer nav{margin-left:auto}
+      footer nav a{font-weight:400;color:var(--muted)}
+
+      /* Create */
+      .convert-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}
+      .convert-layout .card{padding:0}
+      #dropzone{border:1px dashed #333336;background:transparent;border-radius:10px;
+        padding:56px 16px;transition:border-color .15s}
+      #dropzone:hover,#dropzone:focus-visible{border-color:#55555a}
+      #dropzone.dragging{border-color:var(--green);background:rgba(53,199,89,.06);transform:none}
+      #dropzone .big{font-size:16px;font-weight:600}
+      #dropzone .sub{font-size:13px;font-weight:400}
+      .ext{background:none;border:0;color:var(--muted);padding:0 2px}
+      .note{font-size:13px;font-weight:400;margin:16px 0 0}
+      .check-row{font-size:14px;font-weight:500;padding:16px 0 0}
+      .check-row input{width:18px;height:18px}
+      .check-row small{font-weight:400}
+      .convert-actions{display:flex;gap:10px;margin-top:20px}
+      .convert-actions .btn{flex:1;width:auto}
+      #play-world-btn{order:-1;background:var(--green);color:#07130a}
+      #play-world-btn:disabled{background:var(--panel-2);color:var(--muted)}
+      #download-btn{background:var(--panel-2);color:var(--ink)}
+      #download-btn:disabled{color:var(--muted)}
+      #status{border:0;font-weight:500;font-size:14px;border-radius:8px}
+      .samples{border-top:0;margin-top:32px;padding:0}
+      .samples p{font-size:13px;font-weight:500;color:var(--muted);margin:0 0 8px}
+      .sample-row{gap:0}
+      .sample-btn{background:none;border:0;border-radius:8px;padding:10px 8px;
+        font-size:14px;font-weight:500;margin-left:-8px}
+      .sample-btn:hover{background:var(--panel)}
+      .sample-btn[aria-pressed="true"]{box-shadow:none;color:var(--green)}
+      .sample-btn small{font-weight:400}
+      #stats-heading{font-size:15px;font-weight:600;margin:0 0 12px}
+      .stats-empty{font-weight:400;font-size:14px}
+      table.stats th,table.stats td{border-bottom:1px solid var(--line);
+        padding:8px 0;font-size:14px}
+      table.stats th{font-weight:400}
+      table.stats td{font-weight:500;font-family:inherit}
+      .subhead{font-size:13px;font-weight:500;color:var(--muted);margin:20px 0 8px}
+      .chip,.chip.top{background:none;border:0;color:var(--muted);padding:0 10px 0 0;
+        font-family:inherit;font-size:13px;font-weight:400}
+      .all-clear{color:var(--muted);font-weight:400;font-size:14px}
+
+      /* Discover */
+      .worlds-tools{margin-bottom:24px}
+      .worlds-tools label{display:none}
+      .worlds-tools input[type=search]{max-width:320px;min-height:40px;
+        background:var(--panel);border:0;border-radius:8px;font-size:14px;font-weight:400}
+
+      /* Play: world switch + load only; the rest lives in the pause menu */
+      .play-toolbar{gap:4px;margin-bottom:12px}
+      .toolbar-label,#fly-btn,#shiftlock-btn,#respawn-btn,#controls-btn{display:none}
+      .switch-btn,.bar-btn{background:none;border:0;border-radius:8px;color:var(--muted);
+        font-size:14px;font-weight:500;padding:7px 12px;min-height:38px}
+      .switch-btn:hover,.bar-btn:hover{background:var(--panel);color:var(--ink)}
+      .switch-btn[aria-pressed="true"]{background:var(--panel-2);color:var(--ink)}
+      .stage{border-radius:10px}
+      #game-canvas{height:min(78vh,840px)}
+      .overlay{background:rgba(17,17,18,.55);border-radius:8px;font-size:13px;
+        font-weight:500;padding:6px 10px;backdrop-filter:none}
+      #world-name{left:60px}
+      #world-name small{color:rgba(255,255,255,.65)}
+      #toast{left:60px;top:56px}
+      .controls-line{font-size:13px;font-weight:400;text-align:center;margin-top:12px}
+      .controls-line kbd{background:none;border:0;padding:0;color:var(--muted);
+        font-family:inherit;font-size:13px}
+      .hud-btn{background:rgba(17,17,18,.55);border:0;border-radius:8px;color:#fff;
+        font-size:13px;font-weight:500;padding:8px 12px;min-height:40px;backdrop-filter:none}
+      .hud-btn:hover{background:rgba(17,17,18,.8)}
+      .hud-btn[aria-pressed="true"]{background:#fff;color:#111112}
+      #menu-btn{width:40px;font-size:15px}
+      #player-list{display:none}
+      #chat{width:min(280px,calc(100% - 24px));gap:6px}
+      #chat-log{background:none;padding:0;font-size:13px;font-weight:400;
+        max-height:96px;text-shadow:0 1px 3px rgba(0,0,0,.8);backdrop-filter:none}
+      #chat-log .who{color:#fff;font-weight:600}
+      #chat-log .sys{color:rgba(255,255,255,.75)}
+      .chat-form input{min-height:40px;border:0;border-radius:8px;font-size:13px;
+        font-weight:400;background:rgba(17,17,18,.55)}
+      .chat-form input::placeholder{color:rgba(255,255,255,.6)}
+      #hotbar-wrap{gap:6px}
+      #health-wrap{width:min(260px,60vw);font-size:12px;font-weight:500}
+      #health-wrap>span:first-child{display:none}
+      #health-bar{height:6px;border:0;background:rgba(17,17,18,.55)}
+      #health-fill{background:var(--green)}
+      #health-fill.low{background:var(--coral)}
+      .hotbar{gap:6px}
+      .slot{width:68px;min-height:48px;border:1px solid transparent;border-radius:8px;
+        background:rgba(17,17,18,.55);font-size:13px;font-weight:500;padding:14px 4px 6px;
+        backdrop-filter:none}
+      .slot small{display:none}
+      .slot .key{top:4px;left:8px;color:rgba(255,255,255,.55)}
+      .slot[aria-pressed="true"]{border-color:#fff;background:rgba(17,17,18,.8);box-shadow:none}
+      .pause-card{background:#1a1a1c;border:0;border-radius:12px;padding:20px;box-shadow:none}
+      .pause-card h2{font-size:16px;font-weight:600;text-align:left}
+      .pause-card .btn-yellow{background:var(--panel-2);color:var(--ink)}
+
+      /* Avatar */
+      .avatar-layout{gap:48px}
+      .avatar-layout .card{padding:0}
+      #avatar-preview{border-radius:10px}
+      .part-label{font-size:13px;font-weight:500;color:var(--muted);margin:20px 0 8px}
+      .swatch-row{gap:6px;margin:0}
+      .swatch{width:30px;height:30px;min-height:30px;border-radius:50%;border:0}
+      .swatch[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #fff}
+      .swatch-row input[type=color]{width:34px;height:30px;border:0;border-radius:50%;
+        background:var(--panel);padding:2px}
+      .hat-row{gap:6px;margin:0 0 24px}
+      .hat-row .switch-btn{background:var(--panel)}
+      .hat-row .switch-btn[aria-pressed="true"]{background:#fff;color:#111112}
+      .name-field{min-height:42px;border:0;border-radius:8px;background:var(--panel);
+        font-size:14px;font-weight:500}
+
+      /* Docs: one quiet column */
+      .docs-grid{grid-template-columns:minmax(0,1fr);gap:36px;max-width:760px}
+      .docs-card{padding:0}
+      .docs-card h2{font-size:16px;font-weight:600}
+      .docs-card p,.docs-card li{font-size:14px;font-weight:400}
+      .docs-card strong{font-weight:600}
+      pre.code-block{background:var(--panel);border:0;border-radius:10px;
+        color:var(--muted);font-size:13px}
+      .rights{background:none;border:0;padding:0;font-weight:600}
+
+      @media(max-width:920px){
+        .convert-layout,.avatar-layout{grid-template-columns:minmax(0,1fr);gap:36px}
+        #home-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      }
+      @media(max-width:640px){
+        .wrap{padding:24px 16px 32px}
+        .header-inner{padding:14px 16px;flex-wrap:nowrap}
+        .brand .play{display:none}
+        nav.main-nav{order:0;flex-basis:auto;margin-left:16px}
+        nav.main-nav a{flex:none;font-size:13px;padding:6px 7px}
+        .coin-pill{display:none}
+        #home-grid,.game-grid{grid-template-columns:minmax(0,1fr);gap:28px}
+        .game-body{padding:12px 2px 0}
+        .game-body h3{font-size:15px}
+        .creator-line{display:none}
+        .world-actions .btn{padding:8px 18px;font-size:14px}
+        .sample-row{grid-template-columns:1fr 1fr}
+        #game-canvas{height:64vh}
+        .slot{width:60px;min-height:46px}
+      }
+
+      /* ---------- Full-length wordmark logo ---------- */
+      .header-inner{padding-top:15px;padding-bottom:15px}
+      .brand{gap:0}
+      .wordmark{
+        display:inline-flex;align-items:center;white-space:nowrap;
+        font-family:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;
+        font-size:26px;font-weight:900;line-height:1;
+        letter-spacing:-0.045em;text-transform:uppercase;color:#fff;
+      }
+      .wordmark .logo-play{margin-left:0.3em}
+      .logo-o{
+        width:0.84em;height:0.84em;flex:none;margin:0 0.04em;
+        color:var(--green);transform:rotate(-12deg);
+        transition:transform 0.25s ease;
+      }
+      .brand:hover .logo-o{transform:rotate(10deg)}
+      nav.main-nav{margin-left:32px}
+
+      /* The full name never gets squeezed or cut: on narrow screens the
+         nav drops to its own row under the logo. */
+      @media(max-width:820px){
+        .header-inner{flex-wrap:wrap;padding:14px 16px 8px;row-gap:4px}
+        .wordmark{font-size:clamp(19px,6.2vw,24px)}
+        .coin-pill{display:inline-flex;margin-left:auto}
+        nav.main-nav{order:3;flex:1 1 100%;margin-left:-7px}
+        nav.main-nav a{font-size:13.5px;padding:6px 7px}
+      }
+
+      /* ---------- Full screen play ----------
+         Pressing Play takes the stage (canvas + HUD) full screen.
+         .immersive is the fallback for browsers/webviews that refuse
+         element full screen: the stage fills the viewport instead. */
+      .stage:fullscreen{width:100%;height:100%;border-radius:0;background:#000}
+      .stage:fullscreen #game-canvas{height:100%}
+      .stage:-webkit-full-screen{width:100%;height:100%;border-radius:0;background:#000}
+      .stage:-webkit-full-screen #game-canvas{height:100%}
+      .stage.immersive{position:fixed;inset:0;width:100dvw;height:100dvh;z-index:200;border-radius:0;background:#000}
+      /* Bloxd-style click-to-play: shown whenever the cursor is not
+         locked in, so it can never wander off the game half-locked. */
+      #lock-overlay{position:absolute;inset:0;z-index:8;display:grid;place-items:center;
+        background:rgba(10,10,12,.45);cursor:pointer;text-align:center;padding:20px}
+      #lock-overlay[hidden]{display:none!important}
+      .lock-card{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:420px}
+      #lock-play-btn{background:var(--green);color:#0c2412;border:0;border-radius:10px;
+        font-size:20px;font-weight:800;padding:16px 34px;min-height:56px;cursor:pointer}
+      #lock-sub{color:#fff;font-size:14px;font-weight:500;line-height:1.55;margin:0;
+        text-shadow:0 1px 4px rgba(0,0,0,.8)}
+      #lock-drag-btn{background:rgba(17,17,18,.7);color:#fff;border:0;border-radius:8px;
+        font-size:13px;font-weight:500;padding:10px 16px;min-height:44px;cursor:pointer}
+      #lock-drag-btn[hidden]{display:none!important}
+      @media(pointer:coarse){#lock-overlay{display:none!important}}
+      .pause-worlds{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+      .pause-worlds button{background:var(--panel-2);color:var(--muted);border:0;border-radius:8px;
+        font-size:13px;font-weight:500;padding:7px 11px;min-height:38px;cursor:pointer}
+      .pause-worlds button[aria-pressed="true"]{background:#fff;color:#111112}
+      .pause-worlds button[hidden]{display:none!important}
+      .stage.immersive #game-canvas{height:100%}
+      body.immersive-play{overflow:hidden}
+      #fullscreen-btn{top:12px;right:12px;width:40px;padding:8px 0;font-size:15px}
+      /* Keep bottom HUD clear of the home indicator / shell tab bar. */
+      .stage:fullscreen #chat,.stage:fullscreen #hotbar-wrap,.stage:fullscreen #emote-wrap{
+        bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+      .stage.immersive #chat,.stage.immersive #hotbar-wrap,.stage.immersive #emote-wrap{
+        bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+      @media(pointer:coarse){
+        .stage:fullscreen #chat,.stage:fullscreen #hotbar-wrap{
+          bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+        .stage:fullscreen #emote-wrap{bottom:calc(208px + env(safe-area-inset-bottom,0px))}
+        .stage:fullscreen .touch-pad,.stage:fullscreen #jump-btn{
+          bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+        .stage.immersive #chat,.stage.immersive #hotbar-wrap{
+          bottom:calc(132px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+        .stage.immersive #emote-wrap{
+          bottom:calc(208px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+        .stage.immersive .touch-pad,.stage.immersive #jump-btn{
+          bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+      }
+      @media(max-width:640px){
+        .stage:fullscreen #hotbar-wrap{bottom:calc(126px + env(safe-area-inset-bottom,0px))}
+        .stage:fullscreen #emote-wrap{bottom:calc(204px + env(safe-area-inset-bottom,0px))}
+        .stage.immersive #hotbar-wrap{
+          bottom:calc(126px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+        .stage.immersive #emote-wrap{
+          bottom:calc(204px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+      }
+
+      /* ---------- Cloudflare Pages export (Docs) ---------- */
+      .export-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:16px 0 6px}
+      .export-actions .btn{text-decoration:none}
+      .export-meta{color:var(--muted);font-size:13px}
+      .docs-card ol{margin:0;padding-left:1.25rem}
+      .docs-card ol li{margin-bottom:7px}
+      .docs-card ol li:last-child{margin-bottom:0}
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#/home" aria-label="Centillion Play home">
+          <span class="wordmark" aria-hidden="true">Centilli<svg class="logo-o" viewBox="0 0 100 100" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M2 2h96v96H2zM24 24h52v52H24z"/></svg>n<span class="logo-play">Play</span></span>
+        </a>
+        <nav class="main-nav" aria-label="Main">
+          <a href="#/home" data-nav="home">Home</a>
+          <a href="#/worlds" data-nav="worlds">Discover</a>
+          <a href="#/convert" data-nav="convert">Create</a>
+          <a href="#/avatar" data-nav="avatar">Avatar</a>
+        </nav>
+        <div class="search-box">
+          <input id="site-search" type="search" placeholder="Search worlds…" aria-label="Search worlds" />
+        </div>
+        <span class="coin-pill" title="Centillions — earn +25¢ for every world you convert"><span class="coin">¢</span><span id="coin-balance">100</span></span>
+        <a class="profile-chip" href="#/avatar" aria-label="Your avatar and profile">
+          <span class="avatar-head" id="profile-head" aria-hidden="true"><i></i></span>
+          <span class="pname" id="profile-name">Akira</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- ================= HOME ================= -->
+      <section class="page" id="page-home" data-page="home" aria-labelledby="home-heading">
+        <div class="greeting">
+          <h1 id="home-heading" tabindex="-1">Hello, <span id="greeting-name">Akira</span></h1>
+                  </div>
+
+        <div class="section-head">
+          <h2>Play</h2>
+          <a href="#/convert">Convert your place →</a>
+        </div>
+        <div class="game-grid" id="home-grid">
+          <article class="card game-card" data-game-card data-name="Classic Crossroads" data-parts="1685" data-search="classic crossroads the original brick battleground — tower, castle, mountain and trampoline. classic">
+            <div class="thumb"><img data-thumb="crossroads" alt="Thumbnail of Classic Crossroads" /><span class="play-fab" aria-hidden="true">▶</span></div>
+            <div class="game-body">
+              <h3>Classic Crossroads</h3>
+              <p class="creator-line">Centillion Classics · 1,685 parts</p>
+              <div class="world-actions"><button class="btn btn-primary" type="button" data-play-sample="crossroads">Play</button></div>
+            </div>
+          </article>
+          <article class="card game-card" data-game-card data-name="Classic Chaos Canyon" data-parts="2101" data-search="classic chaos canyon canyon bridges and wedge-built ramps over the river. classic">
+            <div class="thumb"><img data-thumb="chaos-canyon" alt="Thumbnail of Classic Chaos Canyon" /><span class="play-fab" aria-hidden="true">▶</span></div>
+            <div class="game-body">
+              <h3>Classic Chaos Canyon</h3>
+              <p class="creator-line">Centillion Classics · 2,101 parts</p>
+              <div class="world-actions"><button class="btn btn-primary" type="button" data-play-sample="chaos-canyon">Play</button></div>
+            </div>
+          </article>
+          <article class="card game-card" data-game-card data-name="Sky Obby" data-parts="193" data-search="sky obby parkour tower climb rainbow stages trophy original">
+            <div class="thumb"><img data-thumb="sky-obby" alt="Thumbnail of Sky Obby" /><span class="play-fab" aria-hidden="true">▶</span></div>
+            <div class="game-body">
+              <h3>Sky Obby</h3>
+              <p class="creator-line">Centillion Originals · 193 parts</p>
+              <div class="world-actions"><button class="btn btn-primary" type="button" data-play-sample="sky-obby">Play</button></div>
+            </div>
+          </article>
+          <article class="card game-card" data-game-card data-name="Centillion Town" data-parts="319" data-search="centillion town houses shop park fountain clock tower cars roleplay original">
+            <div class="thumb"><img data-thumb="centillion-town" alt="Thumbnail of Centillion Town" /><span class="play-fab" aria-hidden="true">▶</span></div>
+            <div class="game-body">
+              <h3>Centillion Town</h3>
+              <p class="creator-line">Centillion Originals · 319 parts</p>
+              <div class="world-actions"><button class="btn btn-primary" type="button" data-play-sample="centillion-town">Play</button></div>
+            </div>
+          </article>
+          <article class="card game-card" data-game-card data-name="Pirate Cove" data-parts="206" data-search="pirate cove island ship treasure lighthouse sea adventure original">
+            <div class="thumb"><img data-thumb="pirate-cove" alt="Thumbnail of Pirate Cove" /><span class="play-fab" aria-hidden="true">▶</span></div>
+            <div class="game-body">
+              <h3>Pirate Cove</h3>
+              <p class="creator-line">Centillion Originals · 206 parts</p>
+              <div class="world-actions"><button class="btn btn-primary" type="button" data-play-sample="pirate-cove">Play</button></div>
+            </div>
+          </article>
+          <article class="card game-card" data-game-card data-name="Lava Leap" data-parts="167" data-search="lava leap volcano parkour platforms crystals original">
+            <div class="thumb"><img data-thumb="lava-leap" alt="Thumbnail of Lava Leap" /><span class="play-fab" aria-hidden="true">▶</span></div>
+            <div class="game-body">
+              <h3>Lava Leap</h3>
+              <p class="creator-line">Centillion Originals · 167 parts</p>
+              <div class="world-actions"><button class="btn btn-primary" type="button" data-play-sample="lava-leap">Play</button></div>
+            </div>
+          </article>
+          <article class="card game-card" data-game-card data-name="King's Castle" data-parts="300" data-search="kings castle king throne moat drawbridge battlements medieval original">
+            <div class="thumb"><img data-thumb="kings-castle" alt="Thumbnail of King's Castle" /><span class="play-fab" aria-hidden="true">▶</span></div>
+            <div class="game-body">
+              <h3>King's Castle</h3>
+              <p class="creator-line">Centillion Originals · 300 parts</p>
+              <div class="world-actions"><button class="btn btn-primary" type="button" data-play-sample="kings-castle">Play</button></div>
+            </div>
+          </article>
+          <article class="card game-card" data-game-card data-name="Grand Prix Speedway" data-parts="412" data-search="grand prix speedway race track cars grandstand podium original">
+            <div class="thumb"><img data-thumb="grand-prix" alt="Thumbnail of Grand Prix Speedway" /><span class="play-fab" aria-hidden="true">▶</span></div>
+            <div class="game-body">
+              <h3>Grand Prix Speedway</h3>
+              <p class="creator-line">Centillion Originals · 412 parts</p>
+              <div class="world-actions"><button class="btn btn-primary" type="button" data-play-sample="grand-prix">Play</button></div>
+            </div>
+          </article>
+          <article class="card game-card your-world-slot" data-game-card data-name="Your converted world" data-parts="0" data-search="your converted world" hidden>
+            <div class="thumb"><img data-thumb="yours" alt="Thumbnail of your converted world" /><span class="play-fab" aria-hidden="true">▶</span></div>
+            <div class="game-body">
+              <h3 class="your-world-title">Your converted world</h3>
+              <p class="creator-line your-world-meta"></p>
+              <div class="world-actions">
+                <button class="btn btn-primary your-world-play-btn" type="button">Play</button>
+                <button class="btn your-world-download-btn" type="button" title="Download .cworld.json">Download</button>
+              </div>
+            </div>
+          </article>
+          <article class="card game-card" data-game-card data-name="Convert your own place" data-parts="0" data-search="convert create creator your own place rbxl">
+            <div class="thumb placeholder-thumb" aria-hidden="true"><span>+</span></div>
+            <div class="game-body">
+              <h3>Your place</h3>
+              <p class="creator-line">Convert a .rbxl you made</p>
+              <div class="world-actions"><a class="btn btn-yellow" href="#/convert">Convert</a></div>
+            </div>
+          </article>
+        </div>
+        <p class="no-results" data-no-results hidden>No worlds match that search. Try “obby”, “pirate” or “castle”.</p>
+
+        <p class="note home-note">Conversion happens on your device — your file is never uploaded. <a href="#/docs">How it works</a></p>
+      </section>
+
+      <!-- ================= CONVERT ================= -->
+      <section class="page" id="page-convert" data-page="convert" aria-labelledby="convert-heading" hidden>
+        <h1 class="page-title" id="convert-heading" tabindex="-1">Create</h1>
+        <p class="page-lede">Drop a place file. It converts on your device.</p>
+        <p class="dash-line" aria-label="Creator stats">
+          <span><strong id="dash-converted">0</strong> converted</span>
+          <span><strong>¢<span id="dash-coins">100</span></strong> Centillions</span>
+          <span><strong id="dash-parts">—</strong> parts</span>
+          <span><strong id="dash-scripts">—</strong> scripts stored</span>
+        </p>
+        <div class="convert-layout">
+          <section class="card" aria-label="Converter">
+            <div id="dropzone" role="button" tabindex="0" aria-label="Drop a Roblox place or model file here, or press Enter to pick a file">
+              <p class="big">Drop your place file here</p>
+              <p class="sub">or tap to pick one from your device</p>
+              <div class="ext-row" aria-hidden="true">
+                <span class="ext">.rbxl</span><span class="ext">.rbxlx</span>
+                <span class="ext">.rbxm</span><span class="ext">.rbxmx</span>
+                <span class="ext">.cworld.json</span>
+              </div>
+            </div>
+            <input id="file-input" type="file" accept=".rbxl,.rbxlx,.rbxm,.rbxmx,.json" hidden />
+            <p class="note">
+              In Studio it's <strong>File → Save to File</strong>. Mind the spelling — the extension is
+              <code>.rbxl</code>, not <code>.rblx</code>.
+            </p>
+
+            <label class="check-row" for="include-scripts">
+              <input id="include-scripts" type="checkbox" checked />
+              <span>Include script source
+                <small>Stored in the world file, not run yet. Uncheck to strip it from the download.</small>
+              </span>
+            </label>
+
+            <div class="convert-actions">
+              <button class="btn btn-primary" id="download-btn" type="button" disabled>Download</button>
+              <button class="btn btn-sky" id="play-world-btn" type="button" disabled>Play</button>
+            </div>
+            <div id="status" role="status" aria-live="polite"></div>
+
+            <div class="samples">
+              <p>No file handy? Load a classic:</p>
+              <div class="sample-row">
+                <button class="sample-btn" type="button" data-sample="crossroads" aria-pressed="false">
+                  Classic Crossroads<small>1,685 parts · from .rbxl</small>
+                </button>
+                <button class="sample-btn" type="button" data-sample="chaos-canyon" aria-pressed="false">
+                  Classic Chaos Canyon<small>2,101 parts · from .rbxlx</small>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="stats-heading">
+            <h2 id="stats-heading">Conversion report</h2>
+            <div id="stats-body">
+              <p class="stats-empty">Convert a place — or load a classic — to see what came across.</p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ================= PLAY ================= -->
+      <section class="page" id="page-play" data-page="play" aria-labelledby="play-heading" hidden>
+        <h1 class="sr-only" id="play-heading" tabindex="-1">Play</h1>
+
+        <div class="play-toolbar">
+          <span class="toolbar-label" id="switcher-label">World:</span>
+          <button class="switch-btn" type="button" data-sample="crossroads" aria-pressed="false" aria-describedby="switcher-label">Crossroads</button>
+          <button class="switch-btn" type="button" data-sample="chaos-canyon" aria-pressed="false" aria-describedby="switcher-label">Chaos Canyon</button>
+          <button class="switch-btn" type="button" data-sample="sky-obby" aria-pressed="false" aria-describedby="switcher-label">Sky Obby</button>
+          <button class="switch-btn" type="button" data-sample="centillion-town" aria-pressed="false" aria-describedby="switcher-label">Town</button>
+          <button class="switch-btn" type="button" data-sample="pirate-cove" aria-pressed="false" aria-describedby="switcher-label">Pirate Cove</button>
+          <button class="switch-btn" type="button" data-sample="lava-leap" aria-pressed="false" aria-describedby="switcher-label">Lava Leap</button>
+          <button class="switch-btn" type="button" data-sample="kings-castle" aria-pressed="false" aria-describedby="switcher-label">Castle</button>
+          <button class="switch-btn" type="button" data-sample="grand-prix" aria-pressed="false" aria-describedby="switcher-label">Grand Prix</button>
+          <button class="switch-btn" type="button" id="your-world-switch" aria-pressed="false" hidden>Your world</button>
+          <span class="spacer"></span>
+          <button class="bar-btn" id="load-world-btn" type="button">Load world…</button>
+          <button class="bar-btn" id="fullscreen-toolbar-btn" type="button" aria-pressed="false">⛶ Full screen</button>
+          <input id="play-file-input" type="file" accept=".json,.cworld.json" hidden />
+          <button class="bar-btn" id="fly-btn" type="button" aria-pressed="false">Fly</button>
+          <button class="bar-btn" id="shiftlock-btn" type="button" aria-pressed="false">Shift Lock</button>
+          <button class="bar-btn" id="respawn-btn" type="button">Respawn</button>
+          <button class="bar-btn" id="controls-btn" type="button" aria-expanded="true" title="Toggle controls hint">?</button>
+        </div>
+
+        <div class="stage" id="stage">
+          <canvas id="game-canvas" aria-label="3D view of the loaded world, filling the screen. Click to lock your cursor in the middle for mouse look; WASD to move, Enter to chat, Escape to pause."></canvas>
+          <button class="hud hud-btn" id="menu-btn" type="button" aria-label="Open pause menu" aria-haspopup="true">☰</button>
+          <button class="hud hud-btn" id="fullscreen-btn" type="button" aria-label="Enter full screen" aria-pressed="false" title="Full screen">⛶</button>
+          <div class="overlay" id="world-name">Loading a sample world…</div>
+          <div class="overlay" id="toast" aria-hidden="true"></div>
+          <div class="hud" id="crosshair" hidden aria-hidden="true">+</div>
+          <aside class="hud" id="player-list" aria-label="Players in this world">
+            <h3>Players <small>· local demo</small></h3>
+            <div id="player-list-rows"></div>
+          </aside>
+          <div class="hud" id="chat">
+            <div id="chat-log" aria-live="polite" aria-label="Chat log">
+              <div class="sys">Local demo session.</div>
+            </div>
+            <form class="chat-form" id="chat-form">
+              <input id="chat-input" type="text" maxlength="120" placeholder="Chat… (Enter to send)" aria-label="Chat message" autocomplete="off" />
+              <button class="hud-btn" id="chat-send" type="submit">Send</button>
+            </form>
+          </div>
+          <div class="hud" id="hotbar-wrap">
+            <div id="health-wrap"><span aria-hidden="true">♥</span>
+              <div id="health-bar" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="health-fill"></div></div>
+              <span id="health-num">100</span>
+            </div>
+            <div class="hotbar" role="toolbar" aria-label="Tools">
+              <button class="slot" type="button" data-tool="0" aria-pressed="true"><span class="key">1</span>Hand<small>empty</small></button>
+              <button class="slot" type="button" data-tool="1" aria-pressed="false"><span class="key">2</span>Block<small>click / E place</small></button>
+              <button class="slot" type="button" data-tool="2" aria-pressed="false"><span class="key">3</span>Speed<small>faster run</small></button>
+              <button class="slot" type="button" id="place-btn">Place<small id="placed-count">0 placed</small></button>
+            </div>
+          </div>
+          <div class="hud" id="emote-wrap">
+            <div id="emote-menu" hidden>
+              <button class="hud-btn" type="button" data-emote="wave">Wave <small>(4)</small></button>
+              <button class="hud-btn" type="button" data-emote="dance">Dance <small>(5)</small></button>
+              <button class="hud-btn" type="button" data-emote="sit">Sit <small>(6)</small></button>
+            </div>
+            <button class="hud-btn" id="emote-btn" type="button" aria-expanded="false">Emotes</button>
+          </div>
+          <div id="lock-overlay" hidden>
+            <div class="lock-card">
+              <button id="lock-play-btn" type="button">▶ Click to play</button>
+              <p id="lock-sub">Your cursor locks in the middle — it can't leave the game.<br>
+              WASD move · mouse look · Enter chat · Esc pause</p>
+              <button id="lock-drag-btn" type="button" hidden>Cursor lock blocked here? Play with drag-to-look instead</button>
+            </div>
+          </div>
+          <div class="hud" id="pause-menu" hidden role="dialog" aria-label="Pause menu">
+            <div class="pause-card">
+              <h2>Paused</h2>
+              <button class="btn btn-primary" type="button" id="pause-resume">Resume</button>
+              <button class="btn" type="button" id="pause-respawn">Respawn</button>
+              <button class="btn" type="button" id="pause-fly" aria-pressed="false">Fly: off</button>
+              <button class="btn" type="button" id="pause-shiftlock" aria-pressed="false">Shift Lock: off</button>
+              <button class="btn" type="button" id="pause-fullscreen" aria-pressed="false">Full screen: off</button>
+              <div class="pause-worlds" aria-label="Switch world">
+                <button type="button" data-pause-sample="crossroads" aria-pressed="false">Crossroads</button>
+                <button type="button" data-pause-sample="chaos-canyon" aria-pressed="false">Chaos Canyon</button>
+                <button type="button" data-pause-sample="sky-obby" aria-pressed="false">Sky Obby</button>
+                <button type="button" data-pause-sample="centillion-town" aria-pressed="false">Town</button>
+                <button type="button" data-pause-sample="pirate-cove" aria-pressed="false">Pirate Cove</button>
+                <button type="button" data-pause-sample="lava-leap" aria-pressed="false">Lava Leap</button>
+                <button type="button" data-pause-sample="kings-castle" aria-pressed="false">Castle</button>
+                <button type="button" data-pause-sample="grand-prix" aria-pressed="false">Grand Prix</button>
+                <button type="button" id="pause-your-world" hidden>Your world</button>
+                <button type="button" id="pause-load">Load world…</button>
+              </div>
+              <button class="btn btn-yellow" type="button" id="pause-leave">Leave to Discover</button>
+            </div>
+          </div>
+          <div class="touch-pad" aria-hidden="true">
+            <button type="button" class="pad-up" data-key="KeyW" tabindex="-1">↑</button>
+            <button type="button" class="pad-left" data-key="KeyA" tabindex="-1">←</button>
+            <button type="button" class="pad-down" data-key="KeyS" tabindex="-1">↓</button>
+            <button type="button" class="pad-right" data-key="KeyD" tabindex="-1">→</button>
+          </div>
+          <button type="button" id="jump-btn" data-key="Space" tabindex="-1" aria-hidden="true">Jump</button>
+        </div>
+        <p class="controls-line" id="controls-line">
+<kbd>WASD</kbd> move · <kbd>Space</kbd> jump · click to lock cursor + look · <kbd>Enter</kbd> chat · <kbd>Esc</kbd> pause
+        </p>
+      </section>
+
+      <!-- ================= WORLDS ================= -->
+      <section class="page" id="page-worlds" data-page="worlds" aria-labelledby="worlds-heading" hidden>
+        <h1 class="page-title" id="worlds-heading" tabindex="-1">Discover</h1>
+        <div class="worlds-tools">
+          <input id="worlds-search" type="search" placeholder="Search worlds…" aria-label="Search worlds" />
+          <label style="font-weight:800;color:var(--muted)">Sort
+            <select id="worlds-sort" aria-label="Sort worlds">
+              <option value="recommended">Recommended</option>
+              <option value="name">Name A–Z</option>
+              <option value="parts-desc">Most parts</option>
+              <option value="parts-asc">Fewest parts</option>
+            </select>
+          </label>
+        </div>
+        <div class="game-grid" id="worlds-grid">
+          <article class="card game-card" data-game-card data-name="Classic Crossroads" data-parts="1685" data-search="classic crossroads the original brick battleground — tower, castle, mountain and trampoline. classic">
+            <div class="thumb"><img data-thumb="crossroads" alt="Thumbnail of Classic Crossroads" /><span class="play-fab" aria-hidden="true">▶</span></div>
+            <div class="game-body">
+              <h3>Classic Crossroads</h3>
+              <p class="creator-line">Centillion Classics · 1,685 parts</p>
+              <div class="world-actions">
+                <button class="btn btn-primary" type="button" data-play-sample="crossroads">Play</button>
+              </div>
+            </div>
+          </article>
+          <article class="card game-card" data-game-card data-name="Classic Chaos Canyon" data-parts="2101" data-search="classic chaos canyon canyon bridges and wedge-built ramps over the river. classic">
+            <div class="thumb"><img data-thumb="chaos-canyon" alt="Thumbnail of Classic Chaos Canyon" /><span class="play-fab" aria-hidden="true">▶</span></div>
+            <div class="game-body">
+              <h3>Classic Chaos Canyon</h3>
+              <p class="creator-line">Centillion Classics · 2,101 parts</p>
+              <div class="world-actions">
+                <button class="btn btn-primary" type="button" data-play-sample="chaos-canyon">Play</button>
+              </div>
+            </div>
+          </article>
+          <article class="card game-card" data-game-card data-name="Sky Obby" data-parts="193" data-search="sky obby parkour tower climb rainbow stages trophy original">
+            <div class="thumb"><img data-thumb="sky-obby" alt="Thumbnail of Sky Obby" /><span class="play-fab" aria-hidden="true">▶</span></div>
+            <div class="game-body">
+              <h3>Sky Obby</h3>
+              <p class="creator-line">Centillion Originals · 193 parts</p>
+              <div class="world-actions"><button class="btn btn-primary" type="button" data-play-sample="sky-obby">Play</button></div>
+            </div>
+          </article>
+          <article class="card game-card" data-game-card data-name="Centillion Town" data-parts="319" data-search="centillion town houses shop park fountain clock tower cars roleplay original">
+            <div class="thumb"><img data-thumb="centillion-town" alt="Thumbnail of Centillion Town" /><span class="play-fab" aria-hidden="true">▶</span></div>
+            <div class="game-body">
+              <h3>Centillion Town</h3>
+              <p class="creator-line">Centillion Originals · 319 parts</p>
+              <div class="world-actions"><button class="btn btn-primary" type="button" data-play-sample="centillion-town">Play</button></div>
+            </div>
+          </article>
+          <article class="card game-card" data-game-card data-name="Pirate Cove" data-parts="206" data-search="pirate cove island ship treasure lighthouse sea adventure original">
+            <div class="thumb"><img data-thumb="pirate-cove" alt="Thumbnail of Pirate Cove" /><span class="play-fab" aria-hidden="true">▶</span></div>
+            <div class="game-body">
+              <h3>Pirate Cove</h3>
+              <p class="creator-line">Centillion Originals · 206 parts</p>
+              <div class="world-actions"><button class="btn btn-primary" type="button" data-play-sample="pirate-cove">Play</button></div>
+            </div>
+          </article>
+          <article class="card game-card" data-game-card data-name="Lava Leap" data-parts="167" data-search="lava leap volcano parkour platforms crystals original">
+            <div class="thumb"><img data-thumb="lava-leap" alt="Thumbnail of Lava Leap" /><span class="play-fab" aria-hidden="true">▶</span></div>
+            <div class="game-body">
+              <h3>Lava Leap</h3>
+              <p class="creator-line">Centillion Originals · 167 parts</p>
+              <div class="world-actions"><button class="btn btn-primary" type="button" data-play-sample="lava-leap">Play</button></div>
+            </div>
+          </article>
+          <article class="card game-card" data-game-card data-name="King's Castle" data-parts="300" data-search="kings castle king throne moat drawbridge battlements medieval original">
+            <div class="thumb"><img data-thumb="kings-castle" alt="Thumbnail of King's Castle" /><span class="play-fab" aria-hidden="true">▶</span></div>
+            <div class="game-body">
+              <h3>King's Castle</h3>
+              <p class="creator-line">Centillion Originals · 300 parts</p>
+              <div class="world-actions"><button class="btn btn-primary" type="button" data-play-sample="kings-castle">Play</button></div>
+            </div>
+          </article>
+          <article class="card game-card" data-game-card data-name="Grand Prix Speedway" data-parts="412" data-search="grand prix speedway race track cars grandstand podium original">
+            <div class="thumb"><img data-thumb="grand-prix" alt="Thumbnail of Grand Prix Speedway" /><span class="play-fab" aria-hidden="true">▶</span></div>
+            <div class="game-body">
+              <h3>Grand Prix Speedway</h3>
+              <p class="creator-line">Centillion Originals · 412 parts</p>
+              <div class="world-actions"><button class="btn btn-primary" type="button" data-play-sample="grand-prix">Play</button></div>
+            </div>
+          </article>
+          <article class="card game-card your-world-slot" data-game-card data-name="Your converted world" data-parts="0" data-search="your converted world" hidden>
+            <div class="thumb"><img data-thumb="yours" alt="Thumbnail of your converted world" /><span class="play-fab" aria-hidden="true">▶</span></div>
+            <div class="game-body">
+              <h3 class="your-world-title">Your converted world</h3>
+              <p class="creator-line your-world-meta"></p>
+              <div class="world-actions">
+                <button class="btn btn-primary your-world-play-btn" type="button">Play</button>
+                <button class="btn your-world-download-btn" type="button" title="Download .cworld.json">Download</button>
+              </div>
+            </div>
+          </article>
+          <article class="card game-card" id="your-world-empty" data-game-card data-name="Your converted world" data-parts="0" data-search="your converted world convert">
+            <div class="thumb placeholder-thumb" aria-hidden="true"><span>+</span></div>
+            <div class="game-body">
+              <h3>Your converted world</h3>
+              <p class="creator-line">Convert a .rbxl you made</p>
+              <div class="world-actions"><a class="btn btn-primary" href="#/convert">Convert</a></div>
+            </div>
+          </article>
+        </div>
+        <p class="no-results" data-no-results hidden>No worlds match that search.</p>
+
+        <p class="note home-note">No online publishing yet — worlds travel as <code>.cworld.json</code> files you download and drop back in.</p>
+      </section>
+
+      <!-- ================= AVATAR ================= -->
+      <section class="page" id="page-avatar" data-page="avatar" aria-labelledby="avatar-heading" hidden>
+        <h1 class="page-title" id="avatar-heading" tabindex="-1">Avatar</h1>
+        <p class="page-lede">Applies instantly in Play.</p>
+        <div class="avatar-layout">
+          <section class="card" aria-label="Avatar preview">
+            <canvas id="avatar-preview" width="520" height="560" aria-label="Preview of your blocky avatar"></canvas>
+            <div class="convert-actions" style="grid-template-columns:1fr 1fr;display:grid">
+              <button class="btn btn-yellow" type="button" id="avatar-random">Randomize</button>
+              <button class="btn" type="button" id="avatar-reset">Reset</button>
+            </div>
+          </section>
+          <section class="card" aria-label="Avatar customiser">
+            <label class="part-label" for="avatar-name" style="margin-top:0;display:block">Display name</label>
+            <input class="name-field" id="avatar-name" type="text" maxlength="24" value="Akira" autocomplete="off" />
+            <div id="avatar-parts"></div>
+            <p class="part-label">Hat / accessory</p>
+            <div class="hat-row" id="hat-row">
+              <button class="switch-btn" type="button" data-hat="none" aria-pressed="true">None</button>
+              <button class="switch-btn" type="button" data-hat="cap" aria-pressed="false">Cap</button>
+              <button class="switch-btn" type="button" data-hat="crown" aria-pressed="false">Crown</button>
+              <button class="switch-btn" type="button" data-hat="antenna" aria-pressed="false">Antenna</button>
+            </div>
+            <a class="btn btn-primary" href="#/play" style="width:100%">See it in Play</a>
+          </section>
+        </div>
+      </section>
+
+      <!-- ================= DOCS ================= -->
+      <section class="page" id="page-docs" data-page="docs" aria-labelledby="docs-heading" hidden>
+        <h1 class="page-title" id="docs-heading" tabindex="-1">Docs</h1>
+        <p class="page-lede">How conversion works, and how to put this on play.centillion.page.</p>
+
+        <div class="docs-grid">
+          <section class="card docs-card wide" id="export-card" aria-labelledby="docs-export">
+            <h2 id="docs-export">Export for Cloudflare Pages</h2>
+            <p>
+              The whole site — all 8 games, the converter, the player — as one zip, ready to upload
+              to Cloudflare Pages and serve at <code>play.centillion.page</code>. On your own domain
+              it's a top-level page, so full screen and cursor lock just work, bloxd.io-style.
+            </p>
+            <div class="export-actions" id="export-actions">
+              <a class="btn btn-primary" href="assets/centillion-play-cloudflare-pages.zip" download="centillion-play-cloudflare-pages.zip">Download Pages zip</a>
+              <span class="export-meta">index.html + assets/ + _headers · no build step, no server</span>
+            </div>
+            <p id="export-live-note" hidden>
+              This copy is the deployed one, so there's no zip to download here.
+              To update it, download a fresh zip from the Space and upload it as a new deployment.
+            </p>
+            <ol>
+              <li>Cloudflare dashboard → <strong>Workers &amp; Pages</strong> → <strong>Create</strong> → <strong>Pages</strong> → <strong>Upload assets</strong>.</li>
+              <li>Project name <code>centillion-play</code>, upload the zip, then <strong>Deploy</strong>.</li>
+              <li>In the project → <strong>Custom domains</strong> → set up <code>play.centillion.page</code>. Cloudflare adds the DNS record itself; if an old <code>play</code> record gets in the way, delete that record first.</li>
+              <li>Open <code>play.centillion.page</code>, hit Play — full screen, cursor locked in the middle.</li>
+            </ol>
+            <p style="margin-top: 12px">
+              Updating later is the same move: download a fresh zip here, then in the Pages project
+              create a new deployment and upload it. Nothing else to configure — pages are
+              hash-routed, so deep links work from the single file.
+            </p>
+          </section>
+
+          <section class="card docs-card wide" aria-labelledby="docs-format">
+            <h2 id="docs-format">The .cworld.json format</h2>
+            <p>
+              A world is one JSON file: <code>format: "centillion-world"</code>, <code>version: 1</code>.
+              Coordinates keep the original place's studs and Y-up axes, so a part at
+              <code>[0, 10, 0]</code> is ten studs up in both worlds.
+            </p>
+            <pre class="code-block">{
+  "format": "centillion-world",
+  "version": 1,
+  "name": "MyPlace",
+  "source": { "file": "MyPlace.rbxl", "format": "rbxl-binary", "bytes": 80259 },
+  "convertedAt": "2026-12-19T13:10:05.613Z",
+  "spawn": [0, 10, 0],
+  "spawns": [ { "name": "SpawnLocation", "position": [0, 10, 0] } ],
+  "bounds": { "min": [-64, 0, -64], "max": [64, 40, 64] },
+  "stats": { "instances": 2241, "parts": 1685, "scripts": 44, "lights": 0,
+             "classCounts": { "Part": 1678 },
+             "unsupported": { "Terrain": 1, "ScreenGui": 2 } },
+  "parts": [
+    { "name": "Baseplate", "class": "Part", "shape": "Block",
+      "size": [64, 1, 64], "position": [0, 0, 0],
+      "rotation": [1,0,0, 0,1,0, 0,0,1],
+      "color": "#5b9b47", "material": "Plastic", "transparency": 0,
+      "canCollide": true, "anchored": true,
+      "path": "Workspace/Baseplate" }
+  ],
+  "lights":  [ { "name": "PointLight", "position": [0, 12, 0],
+                 "color": "#ffffff", "brightness": 1, "range": 30 } ],
+  "scripts": [ { "name": "Main", "class": "Script",
+                 "path": "ServerScriptService/Main",
+                 "disabled": false, "lines": 42, "source": "-- Luau…" } ],
+  "notes": [ "Luau source is stored, not run yet." ]
+}</pre>
+            <ul>
+              <li><strong>parts</strong> — every converted part: shape (Block, Ball, Cylinder, Wedge, CornerWedge), size, position, 3×3 rotation, colour, material, collision, and its hierarchy <code>path</code>. Decal and mesh asset IDs ride along for the asset-import step.</li>
+              <li><strong>spawn / spawns</strong> — where players land; <strong>bounds</strong> — the world's extents.</li>
+              <li><strong>scripts</strong> — Luau source with name, class and path, stored for the compatibility step (not run yet).</li>
+              <li><strong>stats.unsupported</strong> — classes that were counted but not converted, so nothing silently disappears.</li>
+            </ul>
+          </section>
+
+          <section class="card docs-card" aria-labelledby="docs-converts">
+            <h2 id="docs-converts">What converts, what doesn't (yet)</h2>
+            <ul>
+              <li><strong>Converts:</strong> parts (block, ball, cylinder, wedge, corner-wedge), spawns, lights, colours, materials, hierarchy paths — plus decal and mesh asset IDs, kept for the asset-import step.</li>
+              <li><strong>Counted, not converted yet:</strong> Terrain voxels, GUI, and animations. They show up in the conversion report so nothing silently disappears.</li>
+              <li><strong>Scripts:</strong> Luau source is stored in the world file, <strong>not run yet</strong> — that's the next big step for play.centillion.page.</li>
+              <li><strong>Meshes &amp; textures:</strong> asset IDs are preserved, but resolving them into actual files is a separate import step, so MeshParts render as blocks for now.</li>
+              <li><strong>Input formats:</strong> binary <code>.rbxl</code>/<code>.rbxm</code> (including ZSTD-compressed chunks) and XML <code>.rbxlx</code>/<code>.rbxmx</code>. The converter sniffs the contents, so a misnamed file still works.</li>
+            </ul>
+          </section>
+
+          <section class="card docs-card" aria-labelledby="docs-cli">
+            <h2 id="docs-cli">Command line</h2>
+            <p>The same converter core runs under Node — handy for batch-converting places:</p>
+            <pre class="code-block">node converter.js MyPlace.rbxl
+node converter.js MyPlace.rbxlx out.cworld.json
+node converter.js MyPlace.rbxl --no-scripts</pre>
+            <p>
+              Without an output name it writes <code>MyPlace.cworld.json</code> next to the input.
+              <code>--no-scripts</code> strips Luau source from the world file.
+            </p>
+            <h3 style="margin-top: 18px">Hosting</h3>
+            <p>
+              One static page plus its assets — no server, no database. Use the
+              <a href="#/docs" data-export-link>Cloudflare Pages export</a> at the top of this page
+              to put it on <code>play.centillion.page</code>.
+            </p>
+          </section>
+
+          <section class="card docs-card" aria-labelledby="docs-roadmap">
+            <h2 id="docs-roadmap">Roadmap</h2>
+            <ul>
+              <li><strong>Luau compatibility</strong> — run stored scripts so converted games actually play like games.</li>
+              <li><strong>Asset import</strong> — resolve decal/mesh asset IDs into real textures and meshes.</li>
+              <li><strong>Terrain</strong> — convert Terrain voxels instead of just counting them.</li>
+              <li><strong>Friends-first multiplayer</strong> — private rooms on play.centillion.page, share one link and your friends are in.</li>
+              <li><strong>Publishing</strong> — share worlds online from the Worlds page instead of passing files around.</li>
+              <li><strong>Avatar + world editor</strong> — build new worlds in the browser, not just convert old ones.</li>
+            </ul>
+          </section>
+
+          <section class="card docs-card" aria-labelledby="docs-rights">
+            <h2 id="docs-rights">Rights</h2>
+            <p class="rights">Only convert places you made yourself or have the rights to use.</p>
+            <p style="margin-top: 12px">
+              Conversion happens entirely on your device — your place file is never uploaded,
+              and the downloaded <code>.cworld.json</code> is yours to keep.
+            </p>
+          </section>
+        </div>
+      </section>
+
+      <footer>
+        <span>Centillion Play · worlds are <code>.cworld.json</code> files for <code>play.centillion.page</code></span>
+        <nav aria-label="Footer">
+          <a href="#/play" data-nav="play">Play</a>
+          <a href="#/docs" data-nav="docs">Docs</a>
+          <a href="#/docs" data-export-link>Export</a>
+        </nav>
+      </footer>
+    </main>
+
+    <script src="assets/fzstd.min.js"></script>
+    <script src="assets/three.min.js"></script>
+    <script src="assets/converter.js"></script>
+    <script src="assets/player.js"></script>
+    <script>
+      (function () {
+        'use strict';
+
+        var $ = function (id) { return document.getElementById(id); };
+        var dropzone = $('dropzone'), fileInput = $('file-input'),
+            statusEl = $('status'), downloadBtn = $('download-btn'),
+            playWorldBtn = $('play-world-btn'),
+            includeScripts = $('include-scripts'),
+            statsBody = $('stats-body'), worldNameEl = $('world-name'),
+            toastEl = $('toast'), flyBtn = $('fly-btn'), stageEl = $('stage');
+
+        /* Shared state across pages: one loaded world, kept alive while
+           navigating. userWorld is the last world the user converted or
+           picked themselves (samples don't overwrite it). */
+        var currentWorld = null;   // world currently loaded in the player
+        var currentSample = null;  // sample name if currentWorld is a sample
+        var userWorld = null;      // last user-converted/picked world
+        var sampleCache = {};
+        var BUILTIN_GAMES = ['crossroads', 'chaos-canyon', 'sky-obby', 'centillion-town',
+                             'pirate-cove', 'lava-leap', 'kings-castle', 'grand-prix'];
+        var coins = 100, convertedCount = 0;
+        var avatarCfg = { head: '#f5cd30', torso: '#0d69ac', arms: '#f5cd30',
+                          legs: '#a4bd47', hat: 'none', name: 'Akira' };
+        var botList = [
+          { name: '🤖 Ziggy', health: 100 },
+          { name: 'Noob_07', health: 100 },
+          { name: 'BuilderBee', health: 100 }
+        ];
+        var myHealth = 100;
+        var loadGen = 0;           // guards against stale async loads
+        var toastTimer = null;
+
+        function esc(s) {
+          return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+          });
+        }
+        function fmt(n) { return Number(n || 0).toLocaleString('en-SG'); }
+        function fmtBytes(n) {
+          if (n == null) return '—';
+          if (n < 1024) return n + ' B';
+          if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+          return (n / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+        function setStatus(kind, msg) {
+          statusEl.className = kind || '';
+          statusEl.textContent = msg || '';
+        }
+        function toast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+        }
+
+        /* ---------- Player (created once, lives across pages) ---------- */
+        var player = null;
+        var flyOn = false;
+        try {
+          player = window.CentillionPlayer.createPlayer($('game-canvas'), function (msg) {
+            toast(msg);
+            if (/Fly on|Walk mode/.test(msg)) {
+              flyOn = /Fly on/.test(msg);
+              flyBtn.setAttribute('aria-pressed', flyOn ? 'true' : 'false');
+              syncPauseButtons();
+            }
+          }, {
+            onHealth: function (hp) { myHealth = hp; renderHealth(); renderPlayerList(); },
+            onBots: function (bots) { botList = bots; renderPlayerList(); },
+            onTool: function (n) { syncHotbar(n); },
+            onPlaced: function (n) { $('placed-count').textContent = n + ' placed'; },
+            onShiftLock: function (v) { syncShiftLock(v); },
+            onLockChange: function (locked) { onLockChange(locked); },
+            onLockError: function () { onLockError(); },
+            onFrame: function (st) {
+              var show = st.shiftLock || st.firstPerson || st.cursorHidden;
+              if ($('crosshair').hidden === show) $('crosshair').hidden = !show;
+            }
+          });
+        } catch (e) {
+          worldNameEl.textContent = '3D preview unavailable (WebGL failed to start)';
+          setStatus('err', 'The 3D preview could not start on this device, but conversion and download still work.');
+        }
+        function setFly(v) {
+          flyOn = v;
+          if (player) player.setFly(v);
+          flyBtn.setAttribute('aria-pressed', v ? 'true' : 'false');
+          toast(v ? 'Fly on — Space up, Shift down' : 'Walk mode');
+        }
+        flyBtn.addEventListener('click', function () { setFly(!flyOn); });
+        /* ---------- Bloxd-style play: fill screen, lock cursor ----------
+           Like bloxd.io, the game itself fills the whole screen and
+           the cursor is either REAL Pointer Lock (locked in the
+           middle, cannot leave the game) or not playing: a
+           click-to-play overlay / the pause menu is up instead.
+           There is no fake "hide cursor over canvas" fallback — that
+           is what let the cursor wander off the game.
+           Order matters: full screen FIRST, pointer lock after it
+           settles. Firing both in the same tick makes Chrome drop
+           one of them, which is how this broke before. The stage
+           fills the viewport immediately (.immersive) so the game
+           is full-screen even where the webview refuses real
+           element full screen; real full screen is then layered on
+           top when the browser allows it. */
+        var immersive = false;       // stage fills the viewport (always, in play)
+        var fsWanted = true;         // user hasn't toggled real full screen off
+        var fsExitExpected = false;  // we asked to exit; don't open pause
+        var dragLookMode = false;    // Pointer Lock blocked: user picked drag-look
+        var lockAttempting = false;
+        var lockAutoRetried = false;
+        var lockRetryTimer = null;
+        var fsPending = false;
+        var fsWaiters = [];
+        function finePointer() {
+          return !window.matchMedia || window.matchMedia('(pointer: fine)').matches;
+        }
+        function cursorLocked() {
+          return !!(player && player.isCursorHidden && player.isCursorHidden());
+        }
+        function chatFocused() { return document.activeElement === $('chat-input'); }
+        function syncLockOverlay() {
+          var show = currentPage === 'play' && finePointer() && !cursorLocked() &&
+                     !dragLookMode && !lockAttempting &&
+                     $('pause-menu').hidden && !chatFocused();
+          $('lock-overlay').hidden = !show;
+        }
+        function hideCursor() {
+          if (!player || dragLookMode || !finePointer() || cursorLocked()) {
+            syncLockOverlay(); return;
+          }
+          lockAttempting = true;
+          syncLockOverlay();
+          player.lockCursor();
+          // If neither lock nor error lands (old browser, silent
+          // refusal), bring the click-to-play overlay back.
+          setTimeout(function () {
+            if (lockAttempting && !cursorLocked()) {
+              lockAttempting = false;
+              $('lock-drag-btn').hidden = false;
+              syncLockOverlay();
+            }
+          }, 900);
+        }
+        function freeCursor() {
+          lockAttempting = false;
+          if (player && player.unlockCursor) player.unlockCursor();
+          else if (document.pointerLockElement) document.exitPointerLock();
+          syncLockOverlay();
+        }
+        function onLockChange(locked) {
+          lockAttempting = false;
+          if (locked) {
+            lockAutoRetried = false;
+            $('lock-drag-btn').hidden = true;
+          } else if (currentPage === 'play' && finePointer() && !dragLookMode &&
+                     $('pause-menu').hidden && !chatFocused()) {
+            // Esc / alt-tab / browser UI freed the cursor: pause,
+            // bloxd-style. Resume (or the overlay) locks back in.
+            openPause();
+          }
+          syncLockOverlay();
+        }
+        function onLockError() {
+          lockAttempting = false;
+          $('lock-drag-btn').hidden = false;
+          syncLockOverlay();
+          // Chrome refuses re-lock for ~1.25s after Esc. One quiet
+          // retry covers Resume-clicked-too-fast; after that the
+          // overlay click is the retry (fresh user gesture).
+          if (!lockAutoRetried && currentPage === 'play' && !dragLookMode) {
+            lockAutoRetried = true;
+            clearTimeout(lockRetryTimer);
+            lockRetryTimer = setTimeout(function () {
+              if (currentPage === 'play' && $('pause-menu').hidden &&
+                  !chatFocused() && !cursorLocked() && !dragLookMode) hideCursor();
+            }, 1400);
+          }
+        }
+        function isFullscreen() {
+          return document.fullscreenElement === stageEl ||
+                 document.webkitFullscreenElement === stageEl;
+        }
+        function resizePlayerSoon() {
+          if (!player) return;
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () { player.resize(); });
+          });
+        }
+        function syncFullscreenUI() {
+          var on = isFullscreen();
+          var hud = $('fullscreen-btn'), bar = $('fullscreen-toolbar-btn'),
+              pause = $('pause-fullscreen');
+          if (hud) {
+            hud.setAttribute('aria-pressed', on ? 'true' : 'false');
+            hud.setAttribute('aria-label', on ? 'Exit full screen' : 'Enter full screen');
+            hud.title = on ? 'Exit full screen' : 'Full screen';
+          }
+          if (bar) bar.setAttribute('aria-pressed', on ? 'true' : 'false');
+          if (pause) {
+            pause.textContent = 'Full screen: ' + (on ? 'on' : 'off');
+            pause.setAttribute('aria-pressed', on ? 'true' : 'false');
+          }
+        }
+        function setImmersive(v) {
+          immersive = !!v;
+          stageEl.classList.toggle('immersive', immersive);
+          document.body.classList.toggle('immersive-play', immersive);
+          syncFullscreenUI();
+          resizePlayerSoon();
+        }
+        /* Ask for real full screen; `then` runs once it has settled
+           either way, so pointer lock is never requested mid-flight. */
+        function enterFullscreen(then) {
+          if (fsPending) { if (then) fsWaiters.push(then); return; }
+          var settled = false;
+          function settle() {
+            if (settled) return;
+            settled = true;
+            fsPending = false;
+            var waiters = fsWaiters; fsWaiters = [];
+            if (then) then();
+            waiters.forEach(function (w) { w(); });
+          }
+          if (isFullscreen()) { syncFullscreenUI(); settle(); return; }
+          fsPending = true;
+          var req = stageEl.requestFullscreen || stageEl.webkitRequestFullscreen;
+          if (!req) { settle(); return; } // immersive fill already covers it
+          setTimeout(settle, 700); // never leave the cursor waiting on it
+          try {
+            var p = req.call(stageEl);
+            if (p && p.then) p.then(settle, settle);
+            else setTimeout(settle, 350);
+          } catch (e) { settle(); }
+        }
+        function exitFullscreen() {
+          fsExitExpected = true;
+          if (document.fullscreenElement || document.webkitFullscreenElement) {
+            var ex = document.exitFullscreen || document.webkitExitFullscreen;
+            if (ex) {
+              try {
+                var p = ex.call(document);
+                if (p && p.catch) p.catch(function () {});
+              } catch (e) { /* already out */ }
+            }
+          }
+          syncFullscreenUI();
+          resizePlayerSoon();
+        }
+        /* Straight into the game, bloxd-style: fill the screen now,
+           real full screen if allowed, then lock the cursor in. */
+        function playFullscreen() {
+          setImmersive(true);
+          dragLookMode = false;
+          if (player && player.setDragLook) player.setDragLook(false);
+          lockAutoRetried = false;
+          if (!finePointer() || cursorLocked()) { syncLockOverlay(); return; }
+          lockAttempting = true; // overlay down while full screen settles
+          syncLockOverlay();
+          if (fsWanted) enterFullscreen(hideCursor);
+          else hideCursor();
+        }
+        function onFullscreenChange() {
+          syncFullscreenUI();
+          resizePlayerSoon();
+          if (isFullscreen()) {
+            // Full screen engaged; re-lock if the transition dropped it.
+            if (currentPage === 'play' && $('pause-menu').hidden &&
+                !chatFocused() && !dragLookMode) hideCursor();
+          } else {
+            // Esc took us out of real full screen: pause. The stage
+            // still fills the viewport behind the pause menu.
+            if (!fsExitExpected && currentPage === 'play' &&
+                $('pause-menu').hidden) openPause();
+            fsExitExpected = false;
+          }
+          syncLockOverlay();
+        }
+        document.addEventListener('fullscreenchange', onFullscreenChange);
+        document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+        $('fullscreen-btn').addEventListener('click', function () {
+          if (isFullscreen()) { fsWanted = false; exitFullscreen(); freeCursor(); }
+          else { fsWanted = true; playFullscreen(); }
+        });
+        $('fullscreen-toolbar-btn').addEventListener('click', function () {
+          fsWanted = true; playFullscreen();
+        });
+        $('pause-fullscreen').addEventListener('click', function () {
+          // Stay paused; Resume does the cursor.
+          if (isFullscreen()) { fsWanted = false; exitFullscreen(); }
+          else { fsWanted = true; enterFullscreen(null); }
+          syncFullscreenUI();
+        });
+        $('lock-overlay').addEventListener('click', function () {
+          lockAutoRetried = false;
+          playFullscreen();
+        });
+        $('lock-drag-btn').addEventListener('click', function (e) {
+          e.stopPropagation();
+          dragLookMode = true;
+          if (player && player.setDragLook) player.setDragLook(true);
+          syncLockOverlay();
+          toast('Drag to look — Esc for the menu, Resume retries cursor lock');
+        });
+        syncFullscreenUI();
+        $('respawn-btn').addEventListener('click', function () {
+          if (player) { player.respawn(); toast('Back at spawn'); }
+        });
+
+        /* ---------- Hash routing ---------- */
+        var PAGES = ['home', 'convert', 'play', 'worlds', 'avatar', 'docs'];
+        var TITLES = {
+          home: 'Centillion Play — convert & play Roblox places in the browser',
+          convert: 'Convert · Centillion Play',
+          play: 'Play · Centillion Play',
+          worlds: 'Discover Worlds · Centillion Play',
+          avatar: 'Avatar · Centillion Play',
+          docs: 'Docs · Centillion Play'
+        };
+        var currentPage = 'home';
+        function parseHash() {
+          var h = (location.hash || '').replace(/^#\/?/, '').split(/[?/]/)[0];
+          return PAGES.indexOf(h) >= 0 ? h : 'home';
+        }
+        function showPage(name, moveFocus) {
+          currentPage = name;
+          PAGES.forEach(function (p) {
+            $('page-' + p).hidden = p !== name;
+          });
+          document.querySelectorAll('[data-nav]').forEach(function (a) {
+            if (a.getAttribute('data-nav') === name) a.setAttribute('aria-current', 'page');
+            else a.removeAttribute('aria-current');
+          });
+          document.title = TITLES[name];
+          if (player && player.setEnabled) player.setEnabled(name === 'play');
+          if (name === 'play') {
+            setImmersive(true); // game fills the screen, bloxd-style
+          } else {
+            dragLookMode = false;
+            if (player && player.setDragLook) player.setDragLook(false);
+            freeCursor();
+            if (isFullscreen()) exitFullscreen();
+            setImmersive(false);
+          }
+          syncLockOverlay();
+          if (name === 'play' && player) {
+            requestAnimationFrame(function () {
+              requestAnimationFrame(function () { player.resize(); });
+            });
+          }
+          if (moveFocus) {
+            window.scrollTo(0, 0);
+            var heading = $('page-' + name).querySelector('h1');
+            if (heading) heading.focus({ preventScroll: true });
+          }
+        }
+        function navigate(name) {
+          if (parseHash() === name && currentPage === name) { showPage(name, true); return; }
+          location.hash = '#/' + name;
+          // Show it now, inside the click that asked for it, so Play can
+          // hide + centre the cursor straight away (Pointer Lock needs
+          // the canvas visible during the user's click). The hashchange
+          // that follows re-runs showPage harmlessly.
+          showPage(name, true);
+        }
+        window.addEventListener('hashchange', function () { showPage(parseHash(), true); });
+
+        /* Game keys only act on the Play page (the player is also gated
+           via setEnabled); Space/Enter on controls stays native. */
+        document.addEventListener('keydown', function (e) {
+          var t = e.target;
+          if ((e.code === 'Space' || e.code === 'Enter') &&
+              t && /^(BUTTON|INPUT|SELECT|TEXTAREA|A)$/.test(t.tagName)) {
+            e.stopPropagation();
+          }
+          if (e.code === 'Escape' && currentPage === 'play' && chatFocused()) {
+            e.preventDefault();
+            $('chat-input').blur();
+            hideCursor();
+          }
+          else if (e.code === 'Escape' && currentPage === 'play' && !$('pause-menu').hidden) {
+            closePause();
+            playFullscreen();
+          }
+          else if (e.code === 'Escape' && currentPage === 'play' &&
+                   (dragLookMode || !$('lock-overlay').hidden)) {
+            openPause();
+          }
+          else if (e.code === 'Enter' && currentPage === 'play' && cursorLocked() &&
+                   !(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) {
+            e.preventDefault();
+            $('chat-input').focus(); // focus handler frees the cursor
+          }
+          if (e.code === 'KeyF' && currentPage === 'play' &&
+              t && !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) {
+            flyOn = !flyOn;
+            flyBtn.setAttribute('aria-pressed', flyOn ? 'true' : 'false');
+          }
+        }, true);
+
+        document.querySelectorAll('[data-key]').forEach(function (btn) {
+          var code = btn.getAttribute('data-key');
+          function press(e) {
+            e.preventDefault();
+            window.dispatchEvent(new KeyboardEvent('keydown', { code: code }));
+          }
+          function release(e) {
+            e.preventDefault();
+            window.dispatchEvent(new KeyboardEvent('keyup', { code: code }));
+          }
+          btn.addEventListener('pointerdown', press);
+          btn.addEventListener('pointerup', release);
+          btn.addEventListener('pointercancel', release);
+          btn.addEventListener('pointerleave', release);
+          btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+        });
+
+        /* ---------- Conversion report ---------- */
+        var FORMAT_LABELS = {
+          'rbxl-binary': '.rbxl (binary)',
+          'rbxm-binary': '.rbxm (binary)',
+          'rbxlx-xml': '.rbxlx (XML)',
+          'rbxmx-xml': '.rbxmx (XML)',
+          'cworld-json': '.cworld.json'
+        };
+
+        function renderStats(world) {
+          var s = world.stats || {};
+          var src = world.source || {};
+          var scriptLines = (world.scripts || []).reduce(function (a, sc) {
+            return a + (sc.lines || 0);
+          }, 0);
+          var rows = [
+            ['Source format', FORMAT_LABELS[src.format] || src.format || '—'],
+            ['Source file', src.file || '—'],
+            ['Source size', fmtBytes(src.bytes)],
+            ['Instances read', fmt(s.instances)],
+            ['Parts converted', fmt(s.parts != null ? s.parts : (world.parts || []).length)],
+            ['Spawn points', fmt((world.spawns || []).length)],
+            ['Scripts stored', fmt(s.scripts != null ? s.scripts : (world.scripts || []).length) +
+              (scriptLines ? ' (' + fmt(scriptLines) + ' lines)' : '')],
+            ['Lights', fmt(s.lights != null ? s.lights : (world.lights || []).length)]
+          ];
+          var html = '<table class="stats"><tbody>' + rows.map(function (r) {
+            return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+          }).join('') + '</tbody></table>';
+
+          var counts = s.classCounts || {};
+          var top = Object.keys(counts).sort(function (a, b) {
+            return counts[b] - counts[a] || (a < b ? -1 : 1);
+          }).slice(0, 6);
+          if (top.length) {
+            html += '<p class="subhead">Biggest classes</p><div class="chips">' +
+              top.map(function (k) {
+                return '<span class="chip top">' + esc(k) + ' ×' + fmt(counts[k]) + '</span>';
+              }).join('') + '</div>';
+          }
+
+          var un = s.unsupported || {};
+          var unKeys = Object.keys(un).sort(function (a, b) {
+            return un[b] - un[a] || (a < b ? -1 : 1);
+          });
+          var unTotal = unKeys.reduce(function (a, k) { return a + un[k]; }, 0);
+          html += '<p class="subhead">Not converted yet' +
+            (unKeys.length ? ' — ' + fmt(unTotal) + ' instance' + (unTotal === 1 ? '' : 's') : '') + '</p>';
+          if (unKeys.length) {
+            html += '<div class="chips">' + unKeys.map(function (k) {
+              return '<span class="chip">' + esc(k) + ' ×' + fmt(un[k]) + '</span>';
+            }).join('') + '</div>';
+          } else {
+            html += '<p class="all-clear">Nothing skipped — every class converted or was recognised.</p>';
+          }
+          statsBody.innerHTML = html;
+        }
+
+        function markSample(name) {
+          document.querySelectorAll('[data-sample]').forEach(function (b) {
+            b.setAttribute('aria-pressed', b.getAttribute('data-sample') === name ? 'true' : 'false');
+          });
+          document.querySelectorAll('[data-pause-sample]').forEach(function (b) {
+            b.setAttribute('aria-pressed', b.getAttribute('data-pause-sample') === name ? 'true' : 'false');
+          });
+          var pauseYours = $('pause-your-world');
+          if (pauseYours) pauseYours.hidden = !userWorld;
+          var yours = $('your-world-switch');
+          yours.hidden = !userWorld;
+          yours.setAttribute('aria-pressed',
+            userWorld && currentWorld === userWorld ? 'true' : 'false');
+        }
+
+        function updateYourWorldCard() {
+          if (!userWorld) return;
+          var parts = (userWorld.parts || []).length;
+          document.querySelectorAll('.your-world-slot').forEach(function (card) {
+            card.hidden = false;
+            card.setAttribute('data-parts', parts);
+            card.setAttribute('data-name', userWorld.name || 'Your converted world');
+            card.setAttribute('data-search', ((userWorld.name || '') + ' your converted world').toLowerCase());
+            card.querySelector('.your-world-title').textContent = userWorld.name || 'Your converted world';
+            var st = userWorld.stats || {};
+            card.querySelector('.your-world-meta').textContent =
+              fmt(parts) + ' parts · ' + fmt((userWorld.spawns || []).length) + ' spawns';
+          });
+          var empty = $('your-world-empty');
+          if (empty) empty.hidden = true;
+          setThumb('yours', userWorld);
+        }
+
+        /* Load a world into the shared player + every page's UI.
+           opts: { sample: name|null, user: bool } */
+        function showWorld(world, statusMsg, opts) {
+          opts = opts || {};
+          currentWorld = world;
+          currentSample = opts.sample || null;
+          if (opts.user) { userWorld = world; updateYourWorldCard(); }
+          var parts = (world.parts || []).length;
+          worldNameEl.innerHTML = esc(world.name || 'Untitled world') +
+            ' <small>· ' + fmt(parts) + ' parts</small>';
+          renderStats(world);
+          $('dash-parts').textContent = fmt(parts);
+          $('dash-scripts').textContent = fmt((world.scripts || []).length);
+          if (opts.sample) setThumb(opts.sample, world);
+          downloadBtn.disabled = false;
+          downloadBtn.textContent = 'Download';
+          playWorldBtn.disabled = false;
+          markSample(currentSample);
+          if (player) {
+            try { player.loadWorld(world); }
+            catch (e) { setStatus('err', 'Converted fine, but the preview choked on this world: ' + e.message); return false; }
+            if (currentPage === 'play') player.resize();
+          }
+          if (statusMsg) setStatus('ok', statusMsg);
+          if (parts > 30000) {
+            setStatus('ok', (statusMsg ? statusMsg + ' ' : '') +
+              'Heads up: ' + fmt(parts) + ' parts is a lot — the preview may run slowly on weaker devices.');
+          }
+          return true;
+        }
+
+        /* ---------- Samples ---------- */
+        function sampleStatus(name, world) {
+          if (name !== 'crossroads' && name !== 'chaos-canyon') {
+            return world.name + ' loaded — a Centillion Original, ready to play.';
+          }
+          return 'Sample loaded: ' + world.name + ' — converted from ' +
+            ((world.source && world.source.file) || 'a classic place') + '.';
+        }
+        function loadSample(name, opts) {
+          opts = opts || {};
+          if (opts.goPlay) { fsWanted = true; navigate('play'); playFullscreen(); }
+          else if (currentPage === 'play' && !opts.quiet && $('pause-menu').hidden) playFullscreen(); // world switcher
+          if (currentSample === name && currentWorld) {
+            markSample(name);
+            return Promise.resolve(currentWorld);
+          }
+          if (sampleCache[name]) {
+            var cached = sampleCache[name];
+            loadGen++;
+            showWorld(cached, opts.quiet ? null : sampleStatus(name, cached),
+              { sample: name });
+            if (currentPage === 'play' && !opts.quiet) toast('Loaded ' + cached.name);
+            return Promise.resolve(cached);
+          }
+          var gen = ++loadGen;
+          markSample(name);
+          if (!opts.quiet) setStatus('busy', 'Loading sample…');
+          if (opts.goPlay) worldNameEl.textContent = 'Loading sample world…';
+          return fetch('assets/' + name + '.cworld.json')
+            .then(function (r) {
+              if (!r.ok) throw new Error('Sample failed to load (HTTP ' + r.status + ').');
+              return r.json();
+            })
+            .then(function (world) {
+              sampleCache[name] = world;
+              if (gen !== loadGen) return world; // superseded by a newer load
+              showWorld(world, opts.quiet ? null : sampleStatus(name, world),
+                { sample: name });
+              if (currentPage === 'play' && !opts.quiet) toast('Loaded ' + world.name);
+              return world;
+            })
+            .catch(function (e) {
+              if (gen !== loadGen) return null;
+              markSample(currentSample);
+              if (!currentWorld) worldNameEl.textContent = 'Drop a place file to begin';
+              setStatus('err', e.message + ' You can still drop your own .rbxl file on the Convert page.');
+              if (currentPage === 'play') toast('Sample failed to load');
+              return null;
+            });
+        }
+        document.querySelectorAll('[data-sample]').forEach(function (b) {
+          b.addEventListener('click', function () { loadSample(b.getAttribute('data-sample')); });
+        });
+        document.querySelectorAll('[data-play-sample]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            loadSample(b.getAttribute('data-play-sample'), { goPlay: true });
+          });
+        });
+
+        /* ---------- Convert / load files ---------- */
+        function handleFile(file, origin) {
+          if (!file) return;
+          var gen = ++loadGen;
+          setStatus('busy', 'Converting ' + file.name + '…');
+          if (origin === 'play') toast('Converting ' + file.name + '…');
+          setTimeout(function () {
+            file.arrayBuffer().then(function (buf) {
+              if (gen !== loadGen) return;
+              var bytes = new Uint8Array(buf);
+              var world, msg;
+              if (/\.json$/i.test(file.name)) {
+                var parsed;
+                try { parsed = JSON.parse(new TextDecoder().decode(bytes)); }
+                catch (e) { throw new Error('That .json file could not be read. Drop a .cworld.json from this converter, or a .rbxl/.rbxlx place file.'); }
+                if (!parsed || !Array.isArray(parsed.parts)) {
+                  throw new Error('That JSON is not a Centillion world (no parts list). Drop a .cworld.json, or a .rbxl/.rbxlx place file.');
+                }
+                world = parsed;
+                world.source = world.source || { file: file.name, format: 'cworld-json', bytes: bytes.length };
+                msg = 'Loaded ' + (world.name || file.name) + ' — already a Centillion world, ready to play.';
+              } else {
+                world = window.CentillionConverter.convert(bytes, file.name, { includeScripts: true });
+                convertedCount++; coins += 25; updateCoins();
+                msg = 'Converted ' + file.name + ' (+25¢, balance ¢' + coins + '): ' + fmt(world.stats.parts) + ' parts, ' +
+                  fmt(world.spawns.length) + ' spawn' + (world.spawns.length === 1 ? '' : 's') + ', ' +
+                  fmt(world.stats.scripts) + ' scripts stored. Hit “Play this world” to walk around, then download the world file.';
+              }
+              if (showWorld(world, msg, { user: true }) && origin === 'play') {
+                toast('Loaded ' + (world.name || file.name));
+                closePause();
+                playFullscreen();
+              }
+            }).catch(function (e) {
+              if (gen !== loadGen) return;
+              markSample(currentSample);
+              setStatus('err', e && e.message ? e.message : 'Conversion failed. Is that a real .rbxl, .rbxlx, .rbxm or .rbxmx file?');
+              if (origin === 'play') toast('That file could not be loaded');
+            });
+          }, 30);
+        }
+
+        dropzone.addEventListener('click', function () { fileInput.click(); });
+        dropzone.addEventListener('keydown', function (e) {
+          if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); fileInput.click(); }
+        });
+        fileInput.addEventListener('change', function () {
+          handleFile(fileInput.files[0], 'convert');
+          fileInput.value = '';
+        });
+        ['dragenter', 'dragover'].forEach(function (ev) {
+          dropzone.addEventListener(ev, function (e) {
+            e.preventDefault(); dropzone.classList.add('dragging');
+          });
+        });
+        ['dragleave', 'drop'].forEach(function (ev) {
+          dropzone.addEventListener(ev, function (e) {
+            e.preventDefault(); dropzone.classList.remove('dragging');
+          });
+        });
+        dropzone.addEventListener('drop', function (e) {
+          var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          handleFile(f, 'convert');
+        });
+
+        var playFileInput = $('play-file-input');
+        $('load-world-btn').addEventListener('click', function () { playFileInput.click(); });
+        playFileInput.addEventListener('change', function () {
+          handleFile(playFileInput.files[0], 'play');
+          playFileInput.value = '';
+        });
+        ['dragenter', 'dragover'].forEach(function (ev) {
+          stageEl.addEventListener(ev, function (e) {
+            e.preventDefault(); stageEl.classList.add('dragging');
+          });
+        });
+        ['dragleave', 'drop'].forEach(function (ev) {
+          stageEl.addEventListener(ev, function (e) {
+            e.preventDefault(); stageEl.classList.remove('dragging');
+          });
+        });
+        stageEl.addEventListener('drop', function (e) {
+          var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          handleFile(f, 'play');
+        });
+        ['dragover', 'drop'].forEach(function (ev) {
+          window.addEventListener(ev, function (e) { e.preventDefault(); });
+        });
+
+        /* ---------- Download / play-your-world ---------- */
+        function downloadWorld(world) {
+          if (!world) return;
+          var out = world;
+          if (!includeScripts.checked) {
+            out = JSON.parse(JSON.stringify(world));
+            (out.scripts || []).forEach(function (sc) { delete sc.source; sc.lines = 0; });
+          }
+          var name = String(out.name || 'world').replace(/[^\w\- ]+/g, '').trim() || 'world';
+          var blob = new Blob([JSON.stringify(out)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = name + '.cworld.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          toast('Saved ' + name + '.cworld.json');
+          setStatus('ok', 'Saved ' + name + '.cworld.json — drop it back onto Convert or Play any time to preview it again.');
+        }
+        downloadBtn.addEventListener('click', function () { downloadWorld(currentWorld); });
+        document.querySelectorAll('.your-world-download-btn').forEach(function (b) {
+          b.addEventListener('click', function () { downloadWorld(userWorld); });
+        });
+
+        function playUserWorld() {
+          if (!userWorld) return;
+          loadGen++;
+          if (currentWorld !== userWorld) showWorld(userWorld, null, { user: true });
+          fsWanted = true;
+          navigate('play');
+          playFullscreen();
+        }
+        document.querySelectorAll('.your-world-play-btn').forEach(function (b) {
+          b.addEventListener('click', playUserWorld);
+        });
+        $('your-world-switch').addEventListener('click', playUserWorld);
+        playWorldBtn.addEventListener('click', function () {
+          if (currentWorld) { fsWanted = true; navigate('play'); playFullscreen(); }
+        });
+
+
+        /* ---------- Coins / dashboard ---------- */
+        function updateCoins() {
+          $('coin-balance').textContent = coins;
+          $('dash-coins').textContent = coins;
+          $('dash-converted').textContent = convertedCount;
+        }
+
+        /* ---------- World thumbnails drawn from real part data ---------- */
+        var thumbCache = {};
+        function shadeColor(hex, f) {
+          var n = parseInt(String(hex || '#a3a2a5').replace('#', ''), 16);
+          if (isNaN(n)) n = 0xa3a2a5;
+          var r = Math.min(255, ((n >> 16) & 255) * f), g = Math.min(255, ((n >> 8) & 255) * f),
+              b = Math.min(255, (n & 255) * f);
+          return 'rgb(' + (r | 0) + ',' + (g | 0) + ',' + (b | 0) + ')';
+        }
+        function makeThumb(world) {
+          try {
+            var cv = document.createElement('canvas'); cv.width = 640; cv.height = 360;
+            var ctx = cv.getContext('2d');
+            var sky = ctx.createLinearGradient(0, 0, 0, 360);
+            sky.addColorStop(0, '#6db3e8'); sky.addColorStop(0.65, '#bfe3f7'); sky.addColorStop(1, '#e8f6ff');
+            ctx.fillStyle = sky; ctx.fillRect(0, 0, 640, 360);
+            ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(552, 56, 30, 0, 7); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.92)';
+            [[110, 52, 46], [150, 44, 34], [420, 74, 40], [455, 66, 28]].forEach(function (c) {
+              ctx.beginPath(); ctx.ellipse(c[0], c[1], c[2], c[2] * 0.42, 0, 0, 7); ctx.fill();
+            });
+            var spawnPt = world.spawn || [0, 10, 0];
+            var cx = spawnPt[0], cz = spawnPt[2], baseY = spawnPt[1] - 12;
+            var parts = (world.parts || []).filter(function (pt) {
+              if (pt.transparency >= 0.9 || !pt.position || !pt.size) return false;
+              var dx = pt.position[0] - cx, dz = pt.position[2] - cz;
+              return Math.hypot(dx, dz) < 200;
+            });
+            parts.sort(function (a, b) {
+              return (b.size[0] * b.size[1] * b.size[2]) - (a.size[0] * a.size[1] * a.size[2]);
+            });
+            parts = parts.slice(0, 1200);
+            parts.sort(function (a, b) {
+              return ((a.position[0] - cx) + (a.position[2] - cz)) -
+                     ((b.position[0] - cx) + (b.position[2] - cz));
+            });
+            var SCALE = 1.02, OX = 320, OY = 196;
+            function proj(x, y, z) {
+              var dx = x - cx, dz = z - cz;
+              return [OX + (dx - dz) * 0.866 * SCALE, OY + ((dx + dz) * 0.5 - (y - baseY)) * SCALE];
+            }
+            function poly(pts, fill) {
+              ctx.fillStyle = fill; ctx.beginPath();
+              pts.forEach(function (pt, i) { if (i) ctx.lineTo(pt[0], pt[1]); else ctx.moveTo(pt[0], pt[1]); });
+              ctx.closePath(); ctx.fill();
+            }
+            parts.forEach(function (pt) {
+              var sx = Math.min(pt.size[0], 220), sy = pt.size[1], sz = Math.min(pt.size[2], 220);
+              if (pt.rotation && Math.abs(pt.rotation[0]) < 0.5) { var t = sx; sx = sz; sz = t; }
+              var x = pt.position[0], y = pt.position[1], z = pt.position[2];
+              var top = y + sy / 2, bot = y - sy / 2;
+              var c1 = proj(x - sx / 2, top, z - sz / 2), c2 = proj(x + sx / 2, top, z - sz / 2),
+                  c3 = proj(x + sx / 2, top, z + sz / 2), c4 = proj(x - sx / 2, top, z + sz / 2);
+              var b3 = proj(x + sx / 2, bot, z + sz / 2), b4 = proj(x - sx / 2, bot, z + sz / 2),
+                  b2 = proj(x + sx / 2, bot, z - sz / 2);
+              poly([c4, c3, b3, b4], shadeColor(pt.color, 0.72));   // front
+              poly([c2, c3, b3, b2], shadeColor(pt.color, 0.55));   // side
+              poly([c1, c2, c3, c4], shadeColor(pt.color, 1.08));   // top
+            });
+            return cv.toDataURL('image/jpeg', 0.82);
+          } catch (e) { return null; }
+        }
+        function setThumb(key, world) {
+          if (!thumbCache[key] || key === 'yours') thumbCache[key] = makeThumb(world);
+          if (!thumbCache[key]) return;
+          document.querySelectorAll('img[data-thumb="' + key + '"]').forEach(function (img) {
+            img.src = thumbCache[key];
+          });
+        }
+
+        /* ---------- Search + sort ---------- */
+        function filterCards(q) {
+          q = (q || '').trim().toLowerCase();
+          document.querySelectorAll('[data-game-card]').forEach(function (card) {
+            var hay = (card.getAttribute('data-search') || '') + ' ' +
+                      (card.getAttribute('data-name') || '').toLowerCase();
+            card.style.display = (!q || hay.indexOf(q) >= 0) ? '' : 'none';
+          });
+          document.querySelectorAll('[data-no-results]').forEach(function (el) {
+            var grid = el.previousElementSibling, visible = 0;
+            if (grid) grid.querySelectorAll('[data-game-card]').forEach(function (c) {
+              if (!c.hidden && c.style.display !== 'none') visible++;
+            });
+            el.hidden = !(q && visible === 0);
+          });
+        }
+        ['site-search', 'worlds-search'].forEach(function (id) {
+          $(id).addEventListener('input', function (e) {
+            var v = e.target.value;
+            $('site-search').value = v; $('worlds-search').value = v;
+            filterCards(v);
+          });
+          $(id).addEventListener('keydown', function (e) {
+            if (e.code === 'Enter') { e.preventDefault(); navigate('worlds'); }
+          });
+        });
+        $('worlds-sort').addEventListener('change', function (e) {
+          var grid = $('worlds-grid');
+          var cards = Array.prototype.slice.call(grid.children);
+          var mode = e.target.value;
+          cards.sort(function (a, b) {
+            if (mode === 'name') return (a.getAttribute('data-name') || '').localeCompare(b.getAttribute('data-name') || '');
+            if (mode === 'parts-desc') return (+b.getAttribute('data-parts') || 0) - (+a.getAttribute('data-parts') || 0);
+            if (mode === 'parts-asc') return (+a.getAttribute('data-parts') || 0) - (+b.getAttribute('data-parts') || 0);
+            return 0;
+          });
+          cards.forEach(function (c) { grid.appendChild(c); });
+        });
+
+        /* ---------- Avatar ---------- */
+        var PALETTE = ['#f5cd30', '#ffd8a8', '#e8b08a', '#8d5524', '#0d69ac', '#38bdf8', '#51cf66',
+                       '#a4bd47', '#ff6b6b', '#ff4757', '#9775fa', '#7c5cff', '#fab005', '#f783ac',
+                       '#343a40', '#f1f3f5', '#0ca678', '#e8590c'];
+        var PARTS = [['head', 'Head'], ['torso', 'Torso'], ['arms', 'Arms'], ['legs', 'Legs']];
+        function buildAvatarUI() {
+          var wrap = $('avatar-parts');
+          PARTS.forEach(function (part) {
+            var label = document.createElement('p');
+            label.className = 'part-label'; label.textContent = part[1];
+            wrap.appendChild(label);
+            var row = document.createElement('div');
+            row.className = 'swatch-row'; row.setAttribute('data-part-row', part[0]);
+            PALETTE.forEach(function (col) {
+              var b = document.createElement('button');
+              b.type = 'button'; b.className = 'swatch'; b.style.background = col;
+              b.setAttribute('aria-label', part[1] + ' colour ' + col);
+              b.setAttribute('aria-pressed', avatarCfg[part[0]] === col ? 'true' : 'false');
+              b.addEventListener('click', function () { avatarCfg[part[0]] = col; applyAvatar(); });
+              row.appendChild(b);
+            });
+            var picker = document.createElement('input');
+            picker.type = 'color'; picker.value = avatarCfg[part[0]];
+            picker.setAttribute('aria-label', 'Custom ' + part[1].toLowerCase() + ' colour');
+            picker.addEventListener('input', function () { avatarCfg[part[0]] = picker.value; applyAvatar(); });
+            row.appendChild(picker);
+            wrap.appendChild(row);
+          });
+          document.querySelectorAll('[data-hat]').forEach(function (b) {
+            b.addEventListener('click', function () { avatarCfg.hat = b.getAttribute('data-hat'); applyAvatar(); });
+          });
+          $('avatar-name').addEventListener('input', function (e) {
+            avatarCfg.name = e.target.value.trim() || 'Player'; applyAvatar();
+          });
+          $('avatar-random').addEventListener('click', function () {
+            PARTS.forEach(function (part) {
+              avatarCfg[part[0]] = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+            });
+            avatarCfg.hat = ['none', 'cap', 'crown', 'antenna'][Math.floor(Math.random() * 4)];
+            applyAvatar(); toast('Random avatar!');
+          });
+          $('avatar-reset').addEventListener('click', function () {
+            avatarCfg = { head: '#f5cd30', torso: '#0d69ac', arms: '#f5cd30',
+                          legs: '#a4bd47', hat: 'none', name: 'Akira' };
+            $('avatar-name').value = 'Akira'; applyAvatar();
+          });
+        }
+        function drawAvatarPreview() {
+          var cv = $('avatar-preview'), ctx = cv.getContext('2d');
+          ctx.clearRect(0, 0, 520, 560);
+          ctx.fillStyle = 'rgba(255,255,255,0.9)';
+          [[90, 70, 52], [400, 56, 44], [440, 110, 34]].forEach(function (c) {
+            ctx.beginPath(); ctx.ellipse(c[0], c[1], c[2], c[2] * 0.42, 0, 0, 7); ctx.fill();
+          });
+          ctx.fillStyle = 'rgba(0,0,0,0.18)';
+          ctx.beginPath(); ctx.ellipse(260, 512, 130, 22, 0, 0, 7); ctx.fill();
+          function r(x, y, w, h, col) {
+            ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(x, y, w, h, 10); ctx.fill();
+            ctx.fillStyle = 'rgba(0,0,0,0.14)'; ctx.fillRect(x, y + h - 12, w, 12);
+          }
+          r(196, 356, 56, 146, avatarCfg.legs); r(268, 356, 56, 146, avatarCfg.legs);
+          r(186, 196, 148, 168, avatarCfg.torso);
+          r(116, 200, 60, 164, avatarCfg.arms); r(344, 200, 60, 164, avatarCfg.arms);
+          r(200, 76, 120, 116, avatarCfg.head);
+          ctx.fillStyle = '#1a1a1a';
+          ctx.beginPath(); ctx.roundRect(232, 118, 13, 22, 6); ctx.fill();
+          ctx.beginPath(); ctx.roundRect(276, 118, 13, 22, 6); ctx.fill();
+          ctx.lineWidth = 7; ctx.strokeStyle = '#1a1a1a'; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(260, 146, 24, 0.25, Math.PI - 0.25); ctx.stroke();
+          if (avatarCfg.hat === 'cap') {
+            r(192, 48, 136, 42, '#ff4757'); r(176, 84, 168, 18, '#d63040');
+          } else if (avatarCfg.hat === 'crown') {
+            r(204, 34, 112, 46, '#f5cd30');
+            [208, 246, 284].forEach(function (x) { r(x, 6, 28, 38, '#f5cd30'); });
+          } else if (avatarCfg.hat === 'antenna') {
+            ctx.strokeStyle = '#8a93b8'; ctx.lineWidth = 8;
+            ctx.beginPath(); ctx.moveTo(300, 78); ctx.lineTo(332, 22); ctx.stroke();
+            ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(336, 18, 17, 0, 7); ctx.fill();
+          }
+          ctx.font = '600 30px system-ui, sans-serif'; ctx.textAlign = 'center';
+          ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(10,14,30,0.75)';
+          var nm = avatarCfg.name || 'Player';
+          ctx.strokeText(nm, 260, 548); ctx.fillStyle = '#fff'; ctx.fillText(nm, 260, 548);
+        }
+        function applyAvatar() {
+          if (player) player.setAvatar(avatarCfg);
+          $('profile-head').style.background = avatarCfg.head;
+          $('profile-name').textContent = avatarCfg.name;
+          $('greeting-name').textContent = avatarCfg.name;
+          document.querySelectorAll('[data-part-row]').forEach(function (row) {
+            var part = row.getAttribute('data-part-row');
+            row.querySelectorAll('.swatch').forEach(function (b) {
+              b.setAttribute('aria-pressed',
+                b.style.background && rgbToHex(b.style.background) === avatarCfg[part].toLowerCase() ? 'true' : 'false');
+            });
+            var picker = row.querySelector('input[type=color]');
+            if (picker && /^#[0-9a-f]{6}$/i.test(avatarCfg[part])) picker.value = avatarCfg[part];
+          });
+          document.querySelectorAll('[data-hat]').forEach(function (b) {
+            b.setAttribute('aria-pressed', b.getAttribute('data-hat') === avatarCfg.hat ? 'true' : 'false');
+          });
+          drawAvatarPreview();
+          renderPlayerList();
+        }
+        function rgbToHex(rgb) {
+          var m = /(\d+),\s*(\d+),\s*(\d+)/.exec(rgb || '');
+          if (!m) return '';
+          return '#' + [m[1], m[2], m[3]].map(function (v) {
+            return (+v).toString(16).padStart(2, '0');
+          }).join('');
+        }
+
+        /* ---------- HUD: health, player list, hotbar, emotes, pause ---------- */
+        function renderHealth() {
+          var fill = $('health-fill');
+          fill.style.width = myHealth + '%';
+          fill.className = myHealth <= 35 ? 'low' : '';
+          fill.id = 'health-fill';
+          $('health-num').textContent = myHealth;
+          $('health-bar').setAttribute('aria-valuenow', myHealth);
+        }
+        function renderPlayerList() {
+          var rows = [{ name: avatarCfg.name + ' (you)', health: myHealth }].concat(botList);
+          $('player-list-rows').innerHTML = rows.map(function (r) {
+            return '<div class="pl-row"><span>' + esc(r.name) + '</span><span>' + r.health + ' ♥</span>' +
+              '<span class="pl-bar' + (r.health <= 35 ? ' low' : '') + '"><i style="width:' + r.health + '%"></i></span></div>';
+          }).join('');
+        }
+        function syncHotbar(n) {
+          document.querySelectorAll('[data-tool]').forEach(function (b) {
+            b.setAttribute('aria-pressed', +b.getAttribute('data-tool') === n ? 'true' : 'false');
+          });
+        }
+        document.querySelectorAll('[data-tool]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var n = +b.getAttribute('data-tool');
+            if (!player) return;
+            if (n === 1 && player.getTool() === 1) player.removeBlock();
+            else player.setTool(n);
+            hideCursor();
+          });
+        });
+        $('place-btn').addEventListener('click', function () {
+          if (!player) return;
+          if (player.getTool() !== 1) player.setTool(1);
+          player.placeBlock();
+          hideCursor();
+        });
+        $('emote-btn').addEventListener('click', function () {
+          var menu = $('emote-menu');
+          menu.hidden = !menu.hidden;
+          $('emote-btn').setAttribute('aria-expanded', menu.hidden ? 'false' : 'true');
+        });
+        document.querySelectorAll('[data-emote]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            if (player) player.playEmote(b.getAttribute('data-emote'));
+            $('emote-menu').hidden = true;
+            hideCursor();
+          });
+        });
+        function syncShiftLock(v) {
+          $('shiftlock-btn').setAttribute('aria-pressed', v ? 'true' : 'false');
+          syncPauseButtons();
+        }
+        $('shiftlock-btn').addEventListener('click', function () {
+          if (player) player.setShiftLock(!player.isShiftLock());
+        });
+        function syncPauseButtons() {
+          $('pause-fly').textContent = 'Fly: ' + (flyOn ? 'on' : 'off');
+          $('pause-fly').setAttribute('aria-pressed', flyOn ? 'true' : 'false');
+          var sl = player && player.isShiftLock();
+          $('pause-shiftlock').textContent = 'Shift Lock: ' + (sl ? 'on' : 'off');
+          $('pause-shiftlock').setAttribute('aria-pressed', sl ? 'true' : 'false');
+          syncFullscreenUI();
+        }
+        function openPause() {
+          syncPauseButtons();
+          $('pause-menu').hidden = false;
+          freeCursor();
+          syncLockOverlay();
+          $('pause-resume').focus();
+        }
+        function closePause() { $('pause-menu').hidden = true; syncLockOverlay(); }
+        document.querySelectorAll('[data-pause-sample]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            closePause();
+            loadSample(b.getAttribute('data-pause-sample'));
+          });
+        });
+        $('pause-your-world').addEventListener('click', function () {
+          closePause();
+          playUserWorld();
+        });
+        $('pause-load').addEventListener('click', function () {
+          $('play-file-input').click();
+        });
+        $('menu-btn').addEventListener('click', openPause);
+        $('pause-resume').addEventListener('click', function () { closePause(); playFullscreen(); });
+        $('pause-respawn').addEventListener('click', function () {
+          if (player) player.respawn(); closePause(); toast('Back at spawn'); playFullscreen();
+        });
+        $('pause-fly').addEventListener('click', function () { setFly(!flyOn); syncPauseButtons(); });
+        $('pause-shiftlock').addEventListener('click', function () {
+          // keepCursor: still in the menu, Resume does the hiding.
+          if (player) player.setShiftLock(!player.isShiftLock(), true);
+        });
+        $('pause-leave').addEventListener('click', function () { closePause(); navigate('worlds'); });
+
+        /* Controls hint fades away; ? brings it back. */
+        var controlsTimer = null;
+        function showControls(autoFade) {
+          $('controls-line').classList.remove('faded');
+          $('controls-btn').setAttribute('aria-expanded', 'true');
+          clearTimeout(controlsTimer);
+          if (autoFade) controlsTimer = setTimeout(function () {
+            $('controls-line').classList.add('faded');
+            $('controls-btn').setAttribute('aria-expanded', 'false');
+          }, 7000);
+        }
+        $('controls-btn').addEventListener('click', function () {
+          if ($('controls-line').classList.contains('faded')) showControls(true);
+          else { $('controls-line').classList.add('faded'); $('controls-btn').setAttribute('aria-expanded', 'false'); }
+        });
+        showControls(true);
+
+        /* ---------- Chat (local demo) ---------- */
+        function addChat(who, msg, cls) {
+          var log = $('chat-log');
+          var div = document.createElement('div');
+          if (cls) div.className = cls;
+          if (who) {
+            var span = document.createElement('span');
+            span.className = 'who'; span.textContent = who + ': ';
+            div.appendChild(span);
+          }
+          div.appendChild(document.createTextNode(msg));
+          log.appendChild(div);
+          while (log.children.length > 40) log.removeChild(log.firstChild);
+          log.scrollTop = log.scrollHeight;
+        }
+        var ziggyLines = [
+          'nice! try placing a block tower and climbing it 🧱',
+          'the speed coil (3) makes you zoom, trust',
+          'press 5, dance party!!',
+          'scroll all the way in for first person 👀',
+          'new games just dropped — Sky Obby, Pirate Cove, Lava Leap, the lot. check Discover!',
+          'convert your own place in the Creator Hub, you get 25¢',
+          'oof, careful falling from the tower, it actually hurts now'
+        ];
+        var ziggyIdx = 0;
+        $('chat-input').addEventListener('focus', function () {
+          freeCursor();
+          syncLockOverlay();
+        });
+        $('chat-input').addEventListener('blur', function () {
+          setTimeout(syncLockOverlay, 0);
+        });
+        $('chat-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var input = $('chat-input');
+          var msg = input.value.trim();
+          if (!msg) return;
+          input.value = '';
+          input.blur();
+          hideCursor(); // straight back into the game, bloxd-style
+          addChat(avatarCfg.name, msg);
+          if (player) player.say(msg);
+          setTimeout(function () {
+            var reply;
+            var low = msg.toLowerCase();
+            if (/hello|hi|yo|hey/.test(low)) reply = 'yo ' + avatarCfg.name + '! 👋';
+            else if (/dance/.test(low)) reply = 'say less 🕺 press 5!';
+            else if (/block|build/.test(low)) reply = 'block tool is 2, then click or E to place. right-click removes';
+            else if (/coin|centillion|¢/.test(low)) reply = 'you earn 25¢ every time you convert a place in the Creator Hub';
+            else reply = ziggyLines[ziggyIdx++ % ziggyLines.length];
+            addChat('🤖 Ziggy', reply);
+            if (player) player.botSay('Ziggy', reply);
+          }, 900);
+        });
+
+
+        /* ---------- Test hooks + boot ---------- */
+        window.CentillionPlaySelfTest = function () {
+          var cf = '<CoordinateFrame name="CFrame"><X>0</X><Y>%Y%</Y><Z>0</Z>' +
+            '<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11>' +
+            '<R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>';
+          function item(cls, name, sx, sy, sz, y) {
+            return '<Item class="' + cls + '"><Properties>' +
+              '<string name="Name">' + name + '</string>' +
+              '<Vector3 name="size"><X>' + sx + '</X><Y>' + sy + '</Y><Z>' + sz + '</Z></Vector3>' +
+              cf.replace('%Y%', y) + '</Properties></Item>';
+          }
+          var xml = '<roblox version="4"><Item class="Workspace"><Properties>' +
+            '<string name="Name">Workspace</string></Properties>' +
+            item('Part', 'Baseplate', 64, 1, 64, 0) +
+            item('SpawnLocation', 'Spawn', 6, 1, 6, 1) +
+            '</Item></roblox>';
+          var w = window.CentillionConverter.convert(
+            new TextEncoder().encode(xml), 'synthetic.rbxlx', { includeScripts: true });
+          return {
+            name: w.name, format: w.source.format,
+            instances: w.stats.instances, parts: w.stats.parts,
+            spawns: w.spawns.length, scripts: w.stats.scripts
+          };
+        };
+        window.CentillionPlay = {
+          getWorld: function () { return currentWorld; },
+          getUserWorld: function () { return userWorld; },
+          getPage: function () { return currentPage; },
+          getCoins: function () { return coins; },
+          getAvatar: function () { return Object.assign({}, avatarCfg); },
+          getPlayer: function () { return player; },
+          isFullscreen: isFullscreen,
+          isImmersive: function () { return immersive; },
+          cursorLocked: cursorLocked,
+          games: BUILTIN_GAMES.slice(),
+          loadSample: loadSample,
+          navigate: navigate
+        };
+
+        buildAvatarUI();
+        applyAvatar();
+        updateCoins();
+        renderHealth();
+        renderPlayerList();
+        showPage(parseHash(), false);
+        loadSample('crossroads', { quiet: true });
+        // Thumbnails for every other built-in game, without disturbing
+        // the loaded world. Cached too, so Play is instant afterwards.
+        BUILTIN_GAMES.slice(1).forEach(function (name) {
+          fetch('assets/' + name + '.cworld.json').then(function (r) { return r.json(); })
+            .then(function (w) { sampleCache[name] = w; setThumb(name, w); })
+            .catch(function () {});
+        });
+        setTimeout(function () {
+          addChat('🤖 Ziggy', 'yo! welcome to Centillion Play — try the Block tool (2) and press E, or wave at me with 4');
+        }, 1200);
+      })();
+    </script>
+    <script>
+      /* Cloudflare Pages export: the zip isn't inside itself, so on the
+         deployed domain swap the download for an "already live" note.
+         Export links land on Docs and scroll to the export card. */
+      (function () {
+        'use strict';
+        function showLiveNote() {
+          var actions = document.getElementById('export-actions');
+          var note = document.getElementById('export-live-note');
+          if (actions) actions.hidden = true;
+          if (note) note.hidden = false;
+        }
+        if (location.hostname === 'play.centillion.page') {
+          showLiveNote();
+        } else if (window.fetch) {
+          /* Deployed copies (pages.dev preview, etc.) don't carry the
+             zip either — if it isn't there, don't offer a dead download. */
+          fetch('assets/centillion-play-cloudflare-pages.zip', { method: 'HEAD' })
+            .then(function (r) { if (!r.ok) showLiveNote(); })
+            .catch(function () {});
+        }
+        document.querySelectorAll('[data-export-link]').forEach(function (link) {
+          link.addEventListener('click', function () {
+            setTimeout(function () {
+              var card = document.getElementById('export-card');
+              if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 60);
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
