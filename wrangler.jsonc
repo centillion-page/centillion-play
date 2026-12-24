@@ -1,1 +1,16 @@
-{"$schema":"node_modules/wrangler/config-schema.json","assets":{"directory":".","not_found_handling":"single-page-application"},"compatibility_date":"2026-12-24","name":"centillion-play"}
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "centillion-play",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-24",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  }
+  // D1 accounts database: bind in Cloudflare Dashboard
+  // (Workers & Pages > centillion-play > Settings > Bindings > D1, variable name DB)
+  // or add here after creating it:
+  // "d1_databases": [{ "binding": "DB", "database_name": "centillion-play", "database_id": "<id>" }]
+}

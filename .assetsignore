@@ -5,3 +5,7 @@ wrangler.jsonc
 README.md
 LICENSE
 .wrangler
+src
+schema.sql
+ACCOUNTS-SETUP.md
+desktop
