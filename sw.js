@@ -2,11 +2,11 @@
 // FUTURE UPDATES CHECKLIST: every new game world MUST be embedded in
 // index.html (id="embedded-<id>") AND listed in PRECACHE below, so offline
 // play never 404s. Bump CACHE version on every deploy.
-const CACHE = 'centillion-play-v2026-12-25-offline-party';
+const CACHE = 'centillion-play-v2026-12-26-18-games';
 const PRECACHE = [
   './',
   './index.html',
-  './manifest.webmanifest',
+  './manifest.webmanifest', './app.js',
   './favicon.svg',
   './assets/crossroads.cworld.json',
   './assets/chaos-canyon.cworld.json',
