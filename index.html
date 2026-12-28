@@ -1905,7 +1905,111 @@
         .stage:fullscreen #chat,.stage:-webkit-full-screen #chat,.stage.immersive #chat{
           top:96px;bottom:auto}
       }
-    </style>
+    /* ===== 2015 landing (scoped c15-) ===== */
+/* ---------- hero ---------- */
+  .c15-hero{
+    background:linear-gradient(#7ec8f7 0%,#a8dcfb 55%,#cdeffd 100%);
+    position:relative;overflow:hidden;
+  }
+  .c15-cloud{position:absolute;background:#fff;border-radius:999px;opacity:.92}
+  .c15-cloud::before,.c15-cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+  .c15-cloud.c15-c1{width:150px;height:34px;bottom:150px;left:2%}
+  .c15-cloud.c15-c1::before{width:58px;height:58px;top:-28px;left:24px}
+  .c15-cloud.c15-c1::after{width:42px;height:42px;top:-18px;right:22px}
+  .c15-cloud.c15-c2{width:110px;height:26px;bottom:230px;right:3%}
+  .c15-cloud.c15-c2::before{width:44px;height:44px;top:-22px;left:18px}
+  .c15-cloud.c15-c2::after{width:32px;height:32px;top:-14px;right:16px}
+  .c15-cloud.c15-c3{width:86px;height:20px;top:16px;left:47%}
+  .c15-cloud.c15-c3::before{width:34px;height:34px;top:-16px;left:14px}
+  .c15-cloud.c15-c3::after{width:24px;height:24px;top:-10px;right:12px}
+  .c15-hero-in{max-width:1180px;margin:0 auto;padding:44px 16px 0;display:grid;
+    grid-template-columns:1.55fr 1fr;gap:34px;position:relative;z-index:2}
+  .c15-hero-copy h1{font-size:clamp(38px,5.4vw,62px);font-weight:900;line-height:1.02;margin:10px 0 12px;color:#fff;
+    text-shadow:0 3px 0 rgba(0,0,0,.16);letter-spacing:-.01em}
+  .c15-hero-copy p{font-size:19px;line-height:1.45;color:#123a52;max-width:520px;margin:0 0 22px;font-weight:600}
+  .c15-hero-ctas{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .c15-hero-note{font-size:14px;color:#1d4e6b;font-weight:600}
+  .c15-scene{margin-top:26px;display:block;width:100%;height:auto}
+
+  /* signup-style panel */
+  .c15-panel{background:#fff;border-radius:4px;box-shadow:0 4px 18px rgba(0,0,0,.22);padding:22px 22px 18px;align-self:start}
+  .c15-panel h2{margin:0 0 4px;font-size:24px;font-weight:800;text-align:center}
+  .c15-panel .c15-sub{text-align:center;color:#606060;margin:0 0 16px;font-size:15px}
+  .c15-field{margin-bottom:12px}
+  .c15-field label{display:block;font-weight:700;font-size:14px;margin-bottom:5px;color:#393b3d}
+  .c15-field input{width:100%;border:1px solid #b8b8b8;border-radius:3px;padding:9px 11px;font-size:15px;outline:none}
+  .c15-field input:focus{border-color:#00a2ff;box-shadow:0 0 0 2px rgba(0,162,255,.25)}
+  .c15-avatar-row{display:flex;gap:14px;align-items:center;background:#f2f4f5;border:1px solid #e0e0e0;border-radius:4px;padding:10px 12px;margin-bottom:14px}
+  .c15-avatar-row svg{flex:none}
+  .c15-avatar-name{font-family:Montserrat,Arial,sans-serif;font-weight:800;font-size:17px;word-break:break-word}
+  .c15-avatar-tag{color:#606060;font-size:13px}
+  .c15-swatches{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
+  .c15-swatch{width:36px;height:36px;border-radius:3px;border:2px solid rgba(0,0,0,.18);cursor:pointer;padding:0;min-height:36px}
+  .c15-swatch[aria-pressed="true"]{border-color:#191b1e;box-shadow:inset 0 0 0 2px #fff}
+  .c15-panel .c15-btn{width:100%}
+  .c15-panel .c15-fine{text-align:center;color:#757575;font-size:13px;margin:11px 0 0}
+
+  /* baseplate strip */
+  .c15-baseplate{height:54px;background:#5b9c3f;position:relative;z-index:1;
+    background-image:radial-gradient(circle at 50% 38%,#79bd58 0 7px,#4c8734 8px 10px,transparent 11px);
+    background-size:44px 27px;box-shadow:inset 0 6px 0 rgba(255,255,255,.18),inset 0 -10px 0 rgba(0,0,0,.14)}
+
+  /* ---------- layout ---------- */
+  .c15-wrap{max-width:1180px;margin:0 auto;padding:30px 16px 8px}
+  .c15-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:34px}
+  .c15-stat{background:#fff;border-radius:4px;padding:18px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .c15-stat b{font-family:Montserrat,Arial,sans-serif;font-size:32px;font-weight:900;display:block;line-height:1}
+  .c15-stat span{color:#606060;font-weight:600;font-size:14px}
+  .c15-stat .c15-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#00b06f;margin-right:5px}
+
+  /* ---------- create / builder ---------- */
+  .c15-two{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-bottom:34px}
+  .c15-card{background:#fff;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.12);padding:22px}
+  .c15-card h2{margin:0 0 8px;font-size:26px;font-weight:800}
+  .c15-card p{margin:0 0 16px;color:#484a4c;font-size:16px;line-height:1.5}
+  .c15-palette{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+  .c15-palette .c15-swatch{width:38px;height:38px}
+  .c15-tool-btn{background:#f2f4f5;border:1px solid #b8b8b8;border-radius:3px;font-weight:700;padding:8px 14px;cursor:pointer;min-height:38px}
+  .c15-tool-btn[aria-pressed="true"]{background:#232527;color:#fff}
+  .c15-plate{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;background:#4c8734;padding:10px;border-radius:4px}
+  .c15-cell{aspect-ratio:1;border:0;border-radius:3px;background:#67ab4b;cursor:pointer;padding:0;min-height:0;position:relative}
+  .c15-cell::after{content:"";position:absolute;inset:26%;border-radius:50%;background:rgba(255,255,255,.20);
+    box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
+  .c15-cell.c15-filled::after{background:rgba(255,255,255,.28)}
+  .c15-builder-foot{display:flex;gap:10px;align-items:center;margin-top:13px;flex-wrap:wrap}
+  .c15-builder-foot span{color:#606060;font-size:14px;font-weight:600}
+
+  .c15-chat-mock{background:#f2f4f5;border:1px solid #e0e0e0;border-radius:4px;padding:14px;margin-bottom:16px}
+  .c15-bubble{max-width:86%;padding:9px 13px;border-radius:14px;font-size:15px;line-height:1.4;margin-bottom:9px}
+  .c15-bubble.c15-them{background:#fff;border:1px solid #e0e0e0;border-bottom-left-radius:3px}
+  .c15-bubble.c15-me{background:#00a2ff;color:#fff;margin-left:auto;border-bottom-right-radius:3px}
+  .c15-bubble b{display:block;font-size:12px;opacity:.75;margin-bottom:1px}
+  .c15-party{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .c15-party code{background:#232527;color:#7ee2ae;font-family:ui-monospace,Menlo,Consolas,monospace;
+    font-weight:700;padding:8px 13px;border-radius:3px;font-size:15px;letter-spacing:.08em}
+
+  @media (max-width:900px){
+    .c15-cloud.c15-c3{display:none}
+    .c15-cloud.c15-c1{bottom:auto;top:470px}
+    .c15-cloud.c15-c2{bottom:auto;top:400px}
+    .c15-hero-in{grid-template-columns:1fr;padding-top:30px}
+    .c15-two{grid-template-columns:1fr}
+    .c15-stats{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:520px){
+    .c15-tabs{margin-left:0}
+    .c15-stat b{font-size:25px}
+  }
+.c15-landing{font-family:"Source Sans 3",Arial,Helvetica,sans-serif;color:#191b1e;margin:0 0 22px}
+.c15-landing h1,.c15-landing h2,.c15-landing h3{font-family:Montserrat,Arial,sans-serif}
+.c15-landing .c15-hero{border-radius:6px}
+.c15-landing .c15-hero-in{padding-left:20px;padding-right:20px}
+.c15-landing .c15-stats{margin-top:16px}
+.c15-login-link{background:none;border:0;color:#00a2ff;font:inherit;font-weight:700;cursor:pointer;padding:2px;min-height:0}
+.c15-login-link:hover{text-decoration:underline}
+#page-home .c15-panel .c15-btn{width:100%}
+
+</style>
   </head>
   <body>
     <header class="site-header">
@@ -1975,11 +2079,120 @@
     <main class="wrap">
       <!-- ================= HOME ================= -->
       <section class="page" id="page-home" data-page="home" aria-labelledby="home-heading">
-        <div class="greeting">
-          <h1 id="home-heading" tabindex="-1">Hello, <span id="greeting-name">Akira</span></h1>
-                  </div>
+        <div class="c15-landing" id="c15-landing">
+<section class="c15-hero" id="c15-top">
+  <div class="c15-cloud c15-c1" aria-hidden="true"></div>
+  <div class="c15-cloud c15-c2" aria-hidden="true"></div>
+  <div class="c15-cloud c15-c3" aria-hidden="true"></div>
+  <div class="c15-hero-in">
+    <div class="c15-hero-copy">
+      <h1 id="home-heading" tabindex="-1">Build. Play.<br>Imagine.</h1>
+      <p>Centillion is a place to play, create and hang out with friends — 123 games live right now, all in your browser — hello, <span id="greeting-name">Akira</span>! No downloads, no waiting, and every game plays offline too.</p>
+      <div class="c15-hero-ctas">
+        <a class="c15-btn c15-btn-green c15-btn-big" href="#/worlds">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M6 3.8v16.4c0 .9 1 1.5 1.8 1L21 13a1.15 1.15 0 0 0 0-2L7.8 2.8C7 2.3 6 2.9 6 3.8z"/></svg>
+          Play Now
+        </a>
+        <a class="c15-btn c15-btn-white c15-btn-big" href="#/studio">Start Building</a>
+        <span class="c15-hero-note">Free to play · Guest mode included</span>
+      </div>
 
-        <div class="party-strip">
+      <!-- blocky scene -->
+      <svg class="c15-scene" viewBox="0 0 640 250" role="img" aria-label="Blocky Centillion avatars standing on a studded baseplate in front of a castle">
+        <!-- castle -->
+        <g>
+          <rect x="452" y="86" width="150" height="132" fill="#b8bcc0"/>
+          <rect x="452" y="86" width="150" height="14" fill="#9ea3a8"/>
+          <rect x="440" y="52" width="42" height="166" fill="#c6cacd"/>
+          <rect x="572" y="52" width="42" height="166" fill="#c6cacd"/>
+          <rect x="436" y="40" width="50" height="16" fill="#8f959b"/>
+          <rect x="568" y="40" width="50" height="16" fill="#8f959b"/>
+          <path d="M461 40 L461 14 L488 21 L461 28 Z" fill="#e2231a"/>
+          <path d="M593 40 L593 14 L620 21 L593 28 Z" fill="#2456c8"/>
+          <rect x="506" y="158" width="42" height="60" rx="20" fill="#5b4632"/>
+          <rect x="455" y="76" width="10" height="18" fill="#3a3f44"/><rect x="589" y="76" width="10" height="18" fill="#3a3f44"/>
+          <rect x="492" y="112" width="16" height="24" fill="#3a3f44"/><rect x="546" y="112" width="16" height="24" fill="#3a3f44"/>
+        </g>
+        <!-- tree + blocks -->
+        <g>
+          <rect x="52" y="150" width="18" height="68" fill="#7a5230"/>
+          <circle cx="61" cy="118" r="42" fill="#3e8e2f"/><circle cx="34" cy="140" r="26" fill="#4da53c"/><circle cx="90" cy="140" r="26" fill="#357a27"/>
+          <rect x="118" y="186" width="34" height="32" fill="#f5cd30"/><rect x="128" y="156" width="30" height="30" fill="#e2231a"/>
+          <rect x="398" y="192" width="30" height="26" fill="#2456c8"/><rect x="404" y="166" width="26" height="26" fill="#f5cd30"/>
+        </g>
+        <!-- avatar: red -->
+        <g transform="translate(196,58)">
+          <rect x="6" y="86" width="20" height="66" fill="#7ac74f"/><rect x="34" y="86" width="20" height="66" fill="#6ab544"/>
+          <rect x="-16" y="38" width="18" height="58" rx="4" fill="#f5cd30" transform="rotate(14 -7 38)"/>
+          <rect x="58" y="38" width="18" height="58" rx="4" fill="#f5cd30" transform="rotate(-38 67 38)"/>
+          <rect x="2" y="34" width="56" height="56" rx="3" fill="#e2231a"/>
+          <rect x="8" y="0" width="44" height="38" rx="7" fill="#f5cd30"/>
+          <circle cx="21" cy="15" r="3.2" fill="#191b1e"/><circle cx="39" cy="15" r="3.2" fill="#191b1e"/>
+          <path d="M20 24 Q30 32 40 24" stroke="#191b1e" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- avatar: blue, smaller -->
+        <g transform="translate(300,96) scale(.82)">
+          <rect x="6" y="86" width="20" height="66" fill="#3a3f44"/><rect x="34" y="86" width="20" height="66" fill="#2e3237"/>
+          <rect x="-16" y="38" width="18" height="58" rx="4" fill="#f5cd30"/>
+          <rect x="58" y="38" width="18" height="58" rx="4" fill="#f5cd30"/>
+          <rect x="2" y="34" width="56" height="56" rx="3" fill="#2456c8"/>
+          <rect x="8" y="0" width="44" height="38" rx="7" fill="#f5cd30"/>
+          <rect x="4" y="-8" width="52" height="13" rx="4" fill="#191b1e"/>
+          <circle cx="21" cy="16" r="3.2" fill="#191b1e"/><circle cx="39" cy="16" r="3.2" fill="#191b1e"/>
+          <path d="M20 25 Q30 33 40 25" stroke="#191b1e" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- avatar: green, small -->
+        <g transform="translate(120,128) scale(.62)">
+          <rect x="6" y="86" width="20" height="66" fill="#2456c8"/><rect x="34" y="86" width="20" height="66" fill="#1d46a5"/>
+          <rect x="-16" y="38" width="18" height="58" rx="4" fill="#f5cd30" transform="rotate(-24 -7 38)"/>
+          <rect x="58" y="38" width="18" height="58" rx="4" fill="#f5cd30" transform="rotate(24 67 38)"/>
+          <rect x="2" y="34" width="56" height="56" rx="3" fill="#00b06f"/>
+          <rect x="8" y="0" width="44" height="38" rx="7" fill="#f5cd30"/>
+          <circle cx="21" cy="15" r="3.2" fill="#191b1e"/><circle cx="39" cy="15" r="3.2" fill="#191b1e"/>
+          <path d="M20 24 Q30 32 40 24" stroke="#191b1e" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="c15-panel" aria-label="Get started">
+      <h2>Get Started</h2>
+      <p class="c15-sub">Pick a name, dress your avatar, jump in.</p>
+      <div class="c15-field">
+        <label for="c15-username">Username</label>
+        <input id="c15-username" type="text" maxlength="20" placeholder="e.g. BuilderAkira" autocomplete="off">
+      </div>
+      <div class="c15-avatar-row">
+        <svg width="54" height="78" viewBox="0 0 60 92" role="img" aria-label="Your avatar preview">
+          <rect x="13" y="56" width="15" height="34" fill="#7ac74f"/><rect x="32" y="56" width="15" height="34" fill="#6ab544"/>
+          <rect x="0" y="28" width="11" height="34" rx="3" fill="#f5cd30"/>
+          <rect x="49" y="28" width="11" height="34" rx="3" fill="#f5cd30"/>
+          <rect id="c15-avatarTorso" x="10" y="26" width="40" height="34" rx="2" fill="#e2231a"/>
+          <rect x="14" y="2" width="32" height="27" rx="6" fill="#f5cd30"/>
+          <circle cx="24" cy="13" r="2.4" fill="#191b1e"/><circle cx="37" cy="13" r="2.4" fill="#191b1e"/>
+          <path d="M23 19 Q30 25 38 19" stroke="#191b1e" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="c15-avatar-name" id="c15-avatarName">Your Avatar</div>
+          <div class="c15-avatar-tag">Shirt colour</div>
+          <div class="c15-swatches" id="c15-shirtSwatches" role="group" aria-label="Shirt colour"></div>
+        </div>
+      </div>
+      <button class="c15-btn c15-btn-green c15-btn-big" type="button" id="c15-signup-play">Sign Up &amp; Play</button>
+      <p class="c15-fine">Already have an account? <button class="c15-login-link" type="button" id="c15-login">Log in</button> · or just play as guest</p>
+    </div>
+  </div>
+  <div class="c15-baseplate" aria-hidden="true"></div>
+</section>
+
+<section class="c15-stats" aria-label="Centillion at a glance">
+    <div class="c15-stat"><b>123</b><span><span class="c15-dot"></span>games live now</span></div>
+    <div class="c15-stat"><b>0</b><span>downloads needed</span></div>
+    <div class="c15-stat"><b>100%</b><span>plays offline too</span></div>
+    <div class="c15-stat"><b>∞</b><span>blocks to build with</span></div>
+  </section>
+
+  </div>
+<div class="party-strip">
           <div class="grow"><h2>Party up</h2><p id="home-party-text">Create a party, share the code, pick a game together. Offline, Ziggy, Noob_07 and BuilderBee fill the party so you can still play together.</p></div>
           <a class="btn btn-primary" href="#/party">Open Party</a>
         </div>
@@ -2185,7 +2398,41 @@
         </div>
         <p class="no-results" data-no-results hidden>No worlds match that search. Try “obby”, “pirate” or “castle”.</p>
 
-        <div class="offline-card" id="offline-card">
+        <div class="c15-landing">
+<section class="c15-two" id="c15-create" aria-label="Create">
+    <div class="c15-card">
+      <h2>Create Anything</h2>
+      <p>Every world on Centillion starts as blocks on a baseplate. Try it right here — pick a colour and tap the studs — then open Studio to build the real thing.</p>
+      <div class="c15-palette" id="c15-palette" role="group" aria-label="Block colour"></div>
+      <div class="c15-plate" id="c15-plate" role="group" aria-label="Mini baseplate builder"></div>
+      <div class="c15-builder-foot">
+        <button class="c15-tool-btn" id="c15-clearPlate" type="button">Clear</button>
+        <span id="c15-blockCount">0 blocks placed</span>
+        <a class="c15-btn c15-btn-green" style="margin-left:auto" href="#/studio">Open Studio</a>
+      </div>
+    </div>
+
+    <div>
+      <div class="c15-card" id="c15-ai" style="margin-bottom:16px">
+        <h2>Centillion AI</h2>
+        <p>Stuck on a build, a script, or homework? Chat with Centillion AI and get unstuck.</p>
+        <div class="c15-chat-mock" aria-hidden="true">
+          <div class="c15-bubble c15-me"><b>You</b>How do I make my obby checkpoint save?</div>
+          <div class="c15-bubble c15-them"><b>Centillion AI</b>Touch part + a spawn point. Want the script?</div>
+        </div>
+        <a class="c15-btn c15-btn-green" href="https://ai.centillion.page">Chat with AI</a>
+      </div>
+
+      <div class="c15-card" id="c15-community">
+        <h2>Play With Friends</h2>
+        <p>Start a party, share the code, and your friends drop straight into your world — chat bubbles, emotes and all.</p>
+        <div class="c15-party" aria-hidden="true"><code>CENT-7K2P</code><code>CENT-OOF1</code></div>
+        <a class="c15-btn c15-btn-dark" href="#/party">Start a Party</a>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="offline-card" id="offline-card">
           <div class="grow"><h2>Offline &amp; Desktop</h2><p id="offline-status-text">Checking what is saved on this device…</p>
           <p>Install Centillion Play (Add to Home Screen) or download the desktop app from Docs — every game, Party, Studio and the converter keep working with no internet. Chat and accounts switch to local/guest mode offline and sync when you reconnect. Newest: the 🎉 100-game Mega Drop (collect races, tycoons, wave shooters, runners, deliveries, farming, fishing, bosses, parkour, memory, quizzes and defense across 25 topics) — all 123 games are in the download check on Docs.</p></div>
           <button class="btn btn-primary" type="button" id="install-btn" hidden>Install app</button>
@@ -3359,5 +3606,105 @@ every(2, () =&gt; { spin(90); });</pre>
         });
       })();
     </script>
-  </body>
+  
+<script>
+/* 2015 landing home wiring: avatar panel drives the real avatar via the
+   existing Profile controls (so save/cloud sync stay in app.js), auth
+   buttons delegate to the existing Clerk header buttons. */
+(function(){
+  "use strict";
+  function $(id){return document.getElementById(id);}
+  var nameInput=$("c15-username"), nameOut=$("c15-avatarName"),
+      torso=$("c15-avatarTorso"), swWrap=$("c15-shirtSwatches");
+  if(!nameInput||!swWrap) return;
+  var save={}; try{save=JSON.parse(localStorage.getItem("centillion-play-save-v1")||"{}");}catch(e){}
+  var av=(save&&save.avatar)||{};
+  if(av.name){nameInput.value=av.name;nameOut.textContent=av.name;}
+  if(av.torso) torso.setAttribute("fill",av.torso);
+  nameInput.addEventListener("input",function(){
+    var v=nameInput.value.trim();
+    nameOut.textContent=v||"Your Avatar";
+    var real=$("avatar-name");
+    if(real){real.value=v||"Player";real.dispatchEvent(new Event("input",{bubbles:true}));}
+  });
+  var shirtColors=["#e2231a","#2456c8","#00b06f","#f5cd30","#a259e6","#ff6fae","#191b1e"];
+  shirtColors.forEach(function(c){
+    var b=document.createElement("button");
+    b.type="button";b.className="c15-swatch";b.style.background=c;
+    b.setAttribute("aria-label","Shirt colour "+c);
+    b.setAttribute("aria-pressed",(av.torso||"").toLowerCase()===c?"true":"false");
+    b.addEventListener("click",function(){
+      torso.setAttribute("fill",c);
+      swWrap.querySelectorAll(".c15-swatch").forEach(function(x){
+        x.setAttribute("aria-pressed",x===b?"true":"false");});
+      var picker=document.querySelector('[data-part-row="torso"] input[type="color"]');
+      if(picker){picker.value=c;picker.dispatchEvent(new Event("input",{bubbles:true}));}
+    });
+    swWrap.appendChild(b);
+  });
+  function auth(which){
+    var guest=$("account-guest"), btn=$(which);
+    if(guest&&!guest.hidden&&btn){btn.click();}
+    else location.hash="#/worlds"; /* already signed in: go play */
+  }
+  var sp=$("c15-signup-play"); if(sp)sp.addEventListener("click",function(){auth("header-signup");});
+  var li=$("c15-login"); if(li)li.addEventListener("click",function(){auth("header-login");});
+
+  /* mini baseplate builder */
+  var palette=$("c15-palette"), plate=$("c15-plate"), countOut=$("c15-blockCount");
+  if(!palette||!plate) return;
+  var blockColors=["#e2231a","#2456c8","#00b06f","#f5cd30","#ff8a00","#a259e6","#ffffff","#191b1e"];
+  var current=blockColors[0], erasing=false, placed=0;
+  function updateCount(){countOut.textContent=placed+(placed===1?" block placed":" blocks placed");}
+  blockColors.forEach(function(c,i){
+    var b=document.createElement("button");
+    b.type="button";b.className="c15-swatch";b.style.background=c;
+    b.setAttribute("aria-label","Block colour "+c);
+    b.setAttribute("aria-pressed",i===0?"true":"false");
+    b.addEventListener("click",function(){
+      current=c;erasing=false;
+      palette.querySelectorAll("[aria-pressed]").forEach(function(x){
+        x.setAttribute("aria-pressed",x===b?"true":"false");});
+    });
+    palette.appendChild(b);
+  });
+  var eraser=document.createElement("button");
+  eraser.type="button";eraser.className="c15-tool-btn";eraser.textContent="Eraser";
+  eraser.setAttribute("aria-pressed","false");
+  eraser.addEventListener("click",function(){
+    erasing=true;
+    palette.querySelectorAll("[aria-pressed]").forEach(function(x){
+      x.setAttribute("aria-pressed",x===eraser?"true":"false");});
+  });
+  palette.appendChild(eraser);
+  var cells=[];
+  for(var i=0;i<12*7;i++){
+    (function(){
+      var cell=document.createElement("button");
+      cell.type="button";cell.className="c15-cell";
+      cell.setAttribute("aria-label","Baseplate stud");
+      cell.addEventListener("click",function(){
+        var filled=cell.classList.contains("c15-filled");
+        if(erasing){if(filled){cell.classList.remove("c15-filled");cell.style.background="";placed--;}}
+        else{if(!filled)placed++;cell.classList.add("c15-filled");cell.style.background=current;}
+        updateCount();
+      });
+      plate.appendChild(cell);cells.push(cell);
+    })();
+  }
+  var seed={14:"#f5cd30",15:"#f5cd30",26:"#e2231a",27:"#e2231a",38:"#2456c8",39:"#2456c8",
+            50:"#00b06f",51:"#00b06f",62:"#a259e6",63:"#a259e6",74:"#ff8a00",75:"#ff8a00"};
+  Object.keys(seed).forEach(function(k){
+    var cell=cells[+k];
+    if(cell){cell.classList.add("c15-filled");cell.style.background=seed[k];placed++;}
+  });
+  updateCount();
+  var clear=$("c15-clearPlate");
+  if(clear)clear.addEventListener("click",function(){
+    cells.forEach(function(c){c.classList.remove("c15-filled");c.style.background="";});
+    placed=0;updateCount();
+  });
+})();
+</script>
+</body>
 </html>
