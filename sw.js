@@ -2,7 +2,7 @@
 // FUTURE UPDATES CHECKLIST: every new game world MUST be embedded in
 // index.html (id="embedded-<id>") AND listed in PRECACHE below, so offline
 // play never 404s. Bump CACHE version on every deploy.
-const CACHE = 'centillion-play-v2026-12-27-2015-style';
+const CACHE = 'centillion-play-v2026-12-27-2015-landing-home';
 const PRECACHE = [
   './',
   './index.html',
